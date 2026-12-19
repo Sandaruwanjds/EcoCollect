@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { Pause, Play, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import type { RouteData, RouteStop } from '../types'
 import { conditionHex } from './Badges'
@@ -37,9 +38,8 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
   const [dragging, setDragging] = useState(false)
   const dragStart = useRef({ x: 0, y: 0 })
 
-  // Route replay state
   const [playing, setPlaying] = useState(false)
-  const [progress, setProgress] = useState(0) // 0..stops.length-1
+  const [progress, setProgress] = useState(0)
 
   const stops: RouteStop[] = route?.stops ?? []
   const maxStep = Math.max(stops.length - 1, 0)
@@ -120,9 +120,9 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
                 setPlaying((p) => !p)
               }}
               disabled={maxStep === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition-colors"
             >
-              {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
               {playing ? 'Pause Replay' : 'Replay Truck Route'}
             </button>
             <button
@@ -134,7 +134,7 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
               disabled={maxStep === 0}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Reset Replay
+              <RotateCcw className="w-3.5 h-3.5" /> Reset
             </button>
           </div>
           <div className="flex items-center gap-1.5">
@@ -157,7 +157,7 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
             <button
               type="button"
               onClick={resetView}
-              className="px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="px-2 py-1 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 tabular-nums"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -166,7 +166,7 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
       )}
 
       <div
-        className={`relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 ${compact ? '' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`relative overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-navy-950 ${compact ? '' : 'cursor-grab active:cursor-grabbing'}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -179,7 +179,6 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
             </marker>
           </defs>
           <g transform={`translate(${pan.x}, ${pan.y}) translate(${VIEW_W / 2}, ${VIEW_H / 2}) scale(${zoom}) translate(${-VIEW_W / 2}, ${-VIEW_H / 2})`}>
-            {/* Simulated 10x10 km coordinate grid */}
             {Array.from({ length: GRID_MAX + 1 }).map((_, i) => {
               const p1 = toSvg(i, 0)
               const p2 = toSvg(i, GRID_MAX)
@@ -187,24 +186,23 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
               const h2 = toSvg(GRID_MAX, i)
               return (
                 <g key={i}>
-                  <line x1={p1.sx} y1={p1.sy} x2={p2.sx} y2={p2.sy} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="1" />
-                  <line x1={h1.sx} y1={h1.sy} x2={h2.sx} y2={h2.sy} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="1" />
+                  <line x1={p1.sx} y1={p1.sy} x2={p2.sx} y2={p2.sy} stroke="currentColor" className="text-slate-200/80 dark:text-slate-800/70" strokeWidth="1" />
+                  <line x1={h1.sx} y1={h1.sy} x2={h2.sx} y2={h2.sy} stroke="currentColor" className="text-slate-200/80 dark:text-slate-800/70" strokeWidth="1" />
                   {!compact && i % 2 === 0 && (
                     <>
-                      <text x={p1.sx} y={VIEW_H - 28} textAnchor="middle" className="fill-slate-400 text-[10px]">{i} km</text>
-                      <text x={24} y={h1.sy + 3} textAnchor="middle" className="fill-slate-400 text-[10px]">{i}</text>
+                      <text x={p1.sx} y={VIEW_H - 28} textAnchor="middle" className="fill-slate-400 text-[10px] font-mono">{i} km</text>
+                      <text x={24} y={h1.sy + 3} textAnchor="middle" className="fill-slate-400 text-[10px] font-mono">{i}</text>
                     </>
                   )}
                 </g>
               )
             })}
 
-            {/* Optional Baseline A / comparison route */}
             {showComparison && comparisonRoute && comparisonRoute.stops.length > 1 && (
               <polyline
                 fill="none"
                 stroke="#94a3b8"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeDasharray="6 4"
                 points={comparisonRoute.stops
                   .map((s) => {
@@ -215,7 +213,6 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
               />
             )}
 
-            {/* Proposed Nearest Neighbor route legs with direction arrows */}
             {stops.length > 1 &&
               stops.slice(0, -1).map((from, idx) => {
                 const to = stops[idx + 1]
@@ -225,17 +222,18 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
                 const my = (a.sy + b.sy) / 2
                 return (
                   <g key={`${from.sequence}-${to.sequence}`}>
-                    <line
-                      x1={a.sx}
-                      y1={a.sy}
-                      x2={b.sx}
-                      y2={b.sy}
+                    <motion.path
+                      d={`M ${a.sx} ${a.sy} L ${b.sx} ${b.sy}`}
+                      fill="none"
                       stroke="#059669"
                       strokeWidth="2.5"
                       markerEnd="url(#arrow-emerald)"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.35, delay: idx * 0.06 }}
                     />
                     {!compact && (
-                      <text x={mx} y={my - 4} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[9px] font-medium">
+                      <text x={mx} y={my - 5} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[9px] font-mono font-medium">
                         {to.leg_distance.toFixed(1)} km
                       </text>
                     )}
@@ -243,16 +241,16 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
                 )
               })}
 
-            {/* Depot marker */}
+            {/* Depot */}
             <g transform={`translate(${depot.sx}, ${depot.sy})`}>
-              <rect x="-11" y="-11" width="22" height="22" rx="4" fill="#0b132b" stroke="#10b981" strokeWidth="2" />
-              <text x="0" y="3.5" textAnchor="middle" className="fill-white text-[9px] font-bold">D</text>
+              <rect x="-11" y="-11" width="22" height="22" rx="5" fill="#0b1222" stroke="#10b981" strokeWidth="2" />
+              <text x="0" y="3.5" textAnchor="middle" className="fill-white text-[9px] font-mono font-bold">D</text>
               <text x="0" y="23" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-semibold">
                 Depot (0,0)
               </text>
             </g>
 
-            {/* Bin markers */}
+            {/* Bins */}
             {bins.map((b) => {
               const p = toSvg(b.x, b.y)
               const stopNum = stopNumberByBin[b.bin_id]
@@ -267,7 +265,7 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
                     opacity={stopNum || stops.length <= 1 ? 1 : 0.45}
                   />
                   {stopNum ? (
-                    <text x="0" y="3.5" textAnchor="middle" className="fill-white text-[10px] font-bold">
+                    <text x="0" y="3.5" textAnchor="middle" className="fill-white text-[10px] font-mono font-bold">
                       {stopNum}
                     </text>
                   ) : null}
@@ -275,7 +273,7 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
                     x="0"
                     y={stopNum ? -15 : -12}
                     textAnchor="middle"
-                    className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-semibold"
+                    className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-mono font-semibold"
                   >
                     {b.bin_id}
                   </text>
@@ -288,41 +286,41 @@ export function CityMap({ bins, route, comparisonRoute, showComparison = false, 
               )
             })}
 
-            {/* Animated truck marker during replay */}
+            {/* Animated truck marker */}
             {stops.length > 1 && (playing || progress > 0) && (
               <g transform={`translate(${truckPos.sx}, ${truckPos.sy})`}>
-                <circle r="9" fill="#0b132b" stroke="#34d399" strokeWidth="2.5" />
-                <text x="0" y="3" textAnchor="middle" className="fill-emerald-300 text-[9px] font-bold">T</text>
+                <circle r="13" fill="#10b981" fillOpacity="0.22" />
+                <circle r="9" fill="#0b1222" stroke="#34d399" strokeWidth="2.5" />
+                <text x="0" y="3" textAnchor="middle" className="fill-emerald-300 text-[9px] font-mono font-bold">T</text>
               </g>
             )}
           </g>
         </svg>
       </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+      <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-navy-900 border border-emerald-500 inline-block" /> Depot (0, 0)
+          <span className="w-2.5 h-2.5 rounded-sm bg-navy-900 border border-emerald-500 inline-block" /> Depot (0, 0)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" /> Critical (≥95%)
+          <span className="w-2 h-2 rounded-full bg-red-500 inline-block" /> Critical
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block" /> High (&gt;75%)
+          <span className="w-2 h-2 rounded-full bg-orange-500 inline-block" /> High
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" /> Moderate (50–75%)
+          <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> Moderate
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> Normal (&lt;50%)
+          <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Normal
         </span>
         {showComparison && (
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-5 border-t-2 border-dashed border-slate-400 inline-block" /> Baseline route
+            <span className="w-4 border-t-2 border-dashed border-slate-400 inline-block" /> Baseline
           </span>
         )}
-        <span className="ml-auto text-[11px] italic text-slate-400">
-          Simulated Euclidean coordinates (km) — not real-world road navigation
+        <span className="ml-auto text-[10px] font-mono text-slate-400">
+          Simulated Euclidean Grid (km)
         </span>
       </div>
     </div>

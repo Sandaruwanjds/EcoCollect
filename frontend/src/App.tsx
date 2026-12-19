@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { DashboardLayout, type PageKey } from './layouts/DashboardLayout'
 import { useTheme } from './hooks/useTheme'
 import { api } from './services/api'
@@ -68,49 +69,61 @@ export default function App() {
   }
 
   return (
-    <DashboardLayout
-      page={page}
-      onNavigate={setPage}
-      dark={dark}
-      onToggleTheme={toggle}
-      simulatedTime={String(dashboard?.settings?.simulated_time || '')}
-    >
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-center justify-between">
-          <span>{error}</span>
-          <button type="button" onClick={refreshAll} className="underline font-semibold ml-3">
-            Retry
-          </button>
-        </div>
-      )}
+    <MotionConfig reducedMotion="user">
+      <DashboardLayout
+        page={page}
+        onNavigate={setPage}
+        dark={dark}
+        onToggleTheme={toggle}
+        simulatedTime={String(dashboard?.settings?.simulated_time || '')}
+      >
+        {error && (
+          <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-center justify-between">
+            <span>{error}</span>
+            <button type="button" onClick={refreshAll} className="underline font-semibold ml-3">
+              Retry
+            </button>
+          </div>
+        )}
 
-      {page === 'overview' && (
-        <OverviewPage
-          data={dashboard}
-          running={running}
-          onRunSimulation={handleRunSimulation}
-          onRefresh={refreshAll}
-          onNavigate={setPage}
-        />
-      )}
-      {page === 'bins' && <SmartBinsPage bins={dashboard?.bins ?? []} onUpdated={refreshAll} />}
-      {page === 'agents' && <AgentsPage agents={agents} status={dashboard?.simulation_status ?? null} />}
-      {page === 'schedule' && <SchedulePage run={selectedRun} />}
-      {page === 'route' && <RoutePage bins={dashboard?.bins ?? []} run={selectedRun} metrics={selectedMetrics} />}
-      {page === 'communication' && <CommunicationPage history={history} latestRunId={selectedRun?.id} />}
-      {page === 'lab' && (
-        <SimulationLabPage
-          settings={dashboard?.settings ?? {}}
-          status={dashboard?.simulation_status ?? null}
-          onChanged={refreshAll}
-        />
-      )}
-      {page === 'analytics' && <AnalyticsPage metrics={selectedMetrics} runId={selectedRun?.id} />}
-      {page === 'history' && (
-        <HistoryPage history={history} onSelectRun={handleSelectRun} selectedRunId={selectedRun?.id} />
-      )}
-      {page === 'settings' && <SettingsPage onUpdated={refreshAll} />}
-      {page === 'about' && <AboutPage />}
-    </DashboardLayout>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={page}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {page === 'overview' && (
+              <OverviewPage
+                data={dashboard}
+                running={running}
+                onRunSimulation={handleRunSimulation}
+                onRefresh={refreshAll}
+                onNavigate={setPage}
+              />
+            )}
+            {page === 'bins' && <SmartBinsPage bins={dashboard?.bins ?? []} onUpdated={refreshAll} />}
+            {page === 'agents' && <AgentsPage agents={agents} status={dashboard?.simulation_status ?? null} />}
+            {page === 'schedule' && <SchedulePage run={selectedRun} />}
+            {page === 'route' && <RoutePage bins={dashboard?.bins ?? []} run={selectedRun} metrics={selectedMetrics} />}
+            {page === 'communication' && <CommunicationPage history={history} latestRunId={selectedRun?.id} />}
+            {page === 'lab' && (
+              <SimulationLabPage
+                settings={dashboard?.settings ?? {}}
+                status={dashboard?.simulation_status ?? null}
+                onChanged={refreshAll}
+              />
+            )}
+            {page === 'analytics' && <AnalyticsPage metrics={selectedMetrics} runId={selectedRun?.id} />}
+            {page === 'history' && (
+              <HistoryPage history={history} onSelectRun={handleSelectRun} selectedRunId={selectedRun?.id} />
+            )}
+            {page === 'settings' && <SettingsPage onUpdated={refreshAll} />}
+            {page === 'about' && <AboutPage />}
+          </motion.div>
+        </AnimatePresence>
+      </DashboardLayout>
+    </MotionConfig>
   )
 }

@@ -1,37 +1,53 @@
 import React from 'react'
+import { motion } from 'framer-motion'
 
-const CONDITION_STYLES: Record<string, string> = {
-  NORMAL: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-  MODERATE: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  HIGH: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
-  CRITICAL: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+const CONDITION_STYLES: Record<string, { badge: string; dot: string }> = {
+  NORMAL: {
+    badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25',
+    dot: 'bg-emerald-500',
+  },
+  MODERATE: {
+    badge: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25',
+    dot: 'bg-amber-500',
+  },
+  HIGH: {
+    badge: 'bg-orange-50 text-orange-700 ring-orange-600/20 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-500/25',
+    dot: 'bg-orange-500',
+  },
+  CRITICAL: {
+    badge: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/25',
+    dot: 'bg-red-500',
+  },
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  COLLECTED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-  ACCEPTED: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300',
-  PROPOSED: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
-  DEFERRED: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
-  REJECTED: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
-  SKIPPED: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  NOT_REQUIRED: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  PENDING: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
-  SENSOR_FAULT: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+  COLLECTED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25',
+  COMPLETED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25',
+  ACCEPTED: 'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/10 dark:text-teal-300 dark:ring-teal-500/25',
+  PROPOSED: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/25',
+  DEFERRED: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25',
+  REJECTED: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25',
+  SKIPPED: 'bg-slate-100 text-slate-600 ring-slate-500/15 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700',
+  NOT_REQUIRED: 'bg-slate-100 text-slate-600 ring-slate-500/15 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700',
+  PENDING: 'bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700',
+  SENSOR_FAULT: 'bg-purple-50 text-purple-700 ring-purple-600/20 dark:bg-purple-500/10 dark:text-purple-300 dark:ring-purple-500/25',
 }
 
 const PERFORMATIVE_STYLES: Record<string, string> = {
-  INFORM: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
-  PROPOSE: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
-  ACCEPT: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-  REJECT: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
-  REQUEST: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  CONFIRM: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300',
-  FAILURE: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  INFORM: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/25',
+  PROPOSE: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-500/25',
+  ACCEPT: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25',
+  REJECT: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25',
+  REQUEST: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25',
+  CONFIRM: 'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/10 dark:text-teal-300 dark:ring-teal-500/25',
+  FAILURE: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/25',
 }
 
 export function ConditionBadge({ value }: { value: string }) {
+  const style = CONDITION_STYLES[value] || CONDITION_STYLES.NORMAL
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${CONDITION_STYLES[value] || 'bg-slate-100 text-slate-700'}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wide ring-1 ring-inset ${style.badge}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
       {value}
     </span>
   )
@@ -39,13 +55,13 @@ export function ConditionBadge({ value }: { value: string }) {
 
 export function PriorityBadge({ value }: { value: string }) {
   const map: Record<string, string> = {
-    CRITICAL: CONDITION_STYLES.CRITICAL,
-    HIGH: CONDITION_STYLES.HIGH,
-    MEDIUM: CONDITION_STYLES.MODERATE,
+    CRITICAL: CONDITION_STYLES.CRITICAL.badge,
+    HIGH: CONDITION_STYLES.HIGH.badge,
+    MEDIUM: CONDITION_STYLES.MODERATE.badge,
     SKIPPED: STATUS_STYLES.SKIPPED,
   }
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${map[value] || STATUS_STYLES.SKIPPED}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wide ring-1 ring-inset ${map[value] || STATUS_STYLES.SKIPPED}`}>
       {value}
     </span>
   )
@@ -53,7 +69,7 @@ export function PriorityBadge({ value }: { value: string }) {
 
 export function StatusBadge({ value }: { value: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[value] || STATUS_STYLES.SKIPPED}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ring-1 ring-inset ${STATUS_STYLES[value] || STATUS_STYLES.SKIPPED}`}>
       {value.replace(/_/g, ' ')}
     </span>
   )
@@ -61,7 +77,7 @@ export function StatusBadge({ value }: { value: string }) {
 
 export function PerformativeBadge({ value }: { value: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold ${PERFORMATIVE_STYLES[value] || 'bg-slate-100 text-slate-700'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold ring-1 ring-inset ${PERFORMATIVE_STYLES[value] || STATUS_STYLES.SKIPPED}`}>
       {value}
     </span>
   )
@@ -89,8 +105,31 @@ export function conditionHex(condition: string): string {
 
 export function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm ${className}`}>
+    <div
+      className={`bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/80 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors ${className}`}
+    >
       {children}
     </div>
+  )
+}
+
+export function AnimatedCard({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: React.ReactNode
+  className?: string
+  delay?: number
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={`bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/80 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 dark:hover:border-slate-700 transition-colors ${className}`}
+    >
+      {children}
+    </motion.div>
   )
 }

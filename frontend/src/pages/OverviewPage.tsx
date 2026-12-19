@@ -1,13 +1,14 @@
 import { motion } from 'framer-motion'
 import {
-  AlertTriangle,
-  Bot,
+  AlertCircle,
+  ArrowUpRight,
   CheckCircle2,
   Clock,
+  Container,
   Navigation,
+  Network,
   Play,
   RefreshCw,
-  Trash2,
   Truck,
 } from 'lucide-react'
 import {
@@ -22,7 +23,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Card, PerformativeBadge, conditionHex } from '../components/Badges'
+import { AnimatedCard, Card, PerformativeBadge, conditionHex } from '../components/Badges'
 import { CityMap, type MapBinPoint } from '../components/CityMap'
 import type { DashboardData } from '../types'
 import type { PageKey } from '../layouts/DashboardLayout'
@@ -51,20 +52,26 @@ const PRIO_COLORS: Record<string, string> = {
 
 export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavigate }: OverviewPageProps) {
   if (!data) {
-    return <div className="p-8 text-center text-slate-500">Loading dashboard data...</div>
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="h-24 rounded-xl bg-slate-200/70 dark:bg-slate-800/70" />
+        ))}
+      </div>
+    )
   }
 
   const { kpis, bins, condition_distribution, priority_distribution, latest_run, recent_messages } = data
 
   const kpiCards = [
-    { label: 'Total Waste Bins', value: String(kpis.total_bins), icon: Trash2, tone: 'text-slate-700 dark:text-slate-200' },
-    { label: 'Critical Bins', value: String(kpis.critical_bins), icon: AlertTriangle, tone: 'text-red-600 dark:text-red-400' },
-    { label: 'Collection Required', value: String(kpis.collection_required), icon: Clock, tone: 'text-orange-600 dark:text-orange-400' },
-    { label: 'Collected Bins', value: String(kpis.collected_bins), icon: CheckCircle2, tone: 'text-emerald-600 dark:text-emerald-400' },
-    { label: 'Active Agents', value: String(kpis.active_agents), icon: Bot, tone: 'text-indigo-600 dark:text-indigo-400' },
-    { label: 'Truck Utilization', value: `${kpis.truck_utilization.toFixed(1)}%`, icon: Truck, tone: 'text-teal-600 dark:text-teal-400' },
-    { label: 'Collection Distance', value: `${kpis.collection_distance.toFixed(2)} km`, icon: Navigation, tone: 'text-sky-600 dark:text-sky-400' },
-    { label: 'Deferred Requests', value: String(kpis.deferred_requests), icon: AlertTriangle, tone: 'text-rose-600 dark:text-rose-400' },
+    { label: 'Total Bins', value: String(kpis.total_bins), icon: Container, accent: 'border-t-slate-400', tone: 'text-slate-900 dark:text-white' },
+    { label: 'Critical Bins', value: String(kpis.critical_bins), icon: AlertCircle, accent: 'border-t-red-500', tone: 'text-red-600 dark:text-red-400' },
+    { label: 'Collection Required', value: String(kpis.collection_required), icon: Clock, accent: 'border-t-orange-500', tone: 'text-orange-600 dark:text-orange-400' },
+    { label: 'Collected Bins', value: String(kpis.collected_bins), icon: CheckCircle2, accent: 'border-t-emerald-500', tone: 'text-emerald-600 dark:text-emerald-400' },
+    { label: 'Active Agents', value: String(kpis.active_agents), icon: Network, accent: 'border-t-indigo-500', tone: 'text-slate-900 dark:text-white' },
+    { label: 'Truck Utilization', value: `${kpis.truck_utilization.toFixed(1)}%`, icon: Truck, accent: 'border-t-teal-500', tone: 'text-teal-600 dark:text-teal-400' },
+    { label: 'Route Distance', value: `${kpis.collection_distance.toFixed(2)} km`, icon: Navigation, accent: 'border-t-sky-500', tone: 'text-sky-600 dark:text-sky-400' },
+    { label: 'Deferred Requests', value: String(kpis.deferred_requests), icon: AlertCircle, accent: 'border-t-rose-500', tone: 'text-rose-600 dark:text-rose-400' },
   ]
 
   const mapBins: MapBinPoint[] = latest_run?.initial_snapshot?.length
@@ -87,33 +94,42 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
 
   return (
     <div className="space-y-6">
-      {/* Action Banner */}
+      {/* Executive Action Strip */}
       <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-base font-semibold">Multi-Agent Waste Management Overview</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="space-y-0.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Dispatch Control Center
+          </div>
+          <h2 className="text-base font-bold">
             {latest_run
-              ? `Latest run ${latest_run.id} collected ${latest_run.collected_bins} bins (${latest_run.collected_volume.toFixed(1)} L) across ${latest_run.total_distance.toFixed(2)} km.`
-              : 'No simulation has been run yet. Click "Run Simulation" to trigger all three cooperating agents.'}
+              ? `Latest Cycle ${latest_run.id} Completed`
+              : 'Ready for Multi-Agent Dispatch Cycle'}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {latest_run
+              ? `Collected ${latest_run.collected_bins} bins (${latest_run.collected_volume.toFixed(1)} L) over ${latest_run.total_distance.toFixed(2)} km with ${latest_run.deferred_bins} deferred request(s).`
+              : 'Run a simulation cycle to trigger bin monitoring, utility prioritization, capacity negotiation, and route planning.'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
           >
-            <RefreshCw className="w-4 h-4" /> Refresh
+            <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </button>
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.015 }}
+            whileTap={{ scale: 0.985 }}
             onClick={onRunSimulation}
             disabled={running}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 shadow-sm transition-colors"
           >
-            <Play className="w-4 h-4" />
-            {running ? 'Running Agents...' : 'Run Simulation'}
-          </button>
+            <Play className="w-3.5 h-3.5 fill-current" />
+            {running ? 'Running Cycle...' : 'Run Simulation'}
+          </motion.button>
         </div>
       </Card>
 
@@ -122,41 +138,41 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
         {kpiCards.map((k, idx) => {
           const Icon = k.icon
           return (
-            <motion.div
-              key={k.label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: idx * 0.03 }}
-            >
-              <Card className="p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{k.label}</span>
-                  <Icon className={`w-4 h-4 ${k.tone}`} />
-                </div>
-                <div className={`mt-2 text-2xl font-bold tracking-tight ${k.tone}`}>{k.value}</div>
-              </Card>
-            </motion.div>
+            <AnimatedCard key={k.label} delay={idx * 0.035} className={`p-4 border-t-2 ${k.accent}`}>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {k.label}
+                </span>
+                <Icon className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+              </div>
+              <div className={`mt-2.5 text-2xl font-display font-bold tracking-tight tabular-nums ${k.tone}`}>
+                {k.value}
+              </div>
+            </AnimatedCard>
           )
         })}
       </div>
 
-      {/* Charts row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <Card className="p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-sm">Current Waste Fill Levels (%)</h3>
+            <div>
+              <h3 className="font-bold text-sm">Waste Fill Telemetry (%)</h3>
+              <p className="text-[11px] text-slate-500">Live sensor fill percentage across all 10 municipal locations</p>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('bins')}
-              className="text-xs text-emerald-600 hover:underline font-medium"
+              className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
             >
-              Manage Bins →
+              Inspect Bins <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={bins} margin={{ top: 5, right: 10, left: -15, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} />
                 <XAxis dataKey="id" tick={{ fontSize: 11 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <Tooltip
@@ -177,8 +193,9 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
         </Card>
 
         <Card className="p-5">
-          <h3 className="font-semibold text-sm mb-4">Bin Condition Distribution</h3>
-          <div className="h-48">
+          <h3 className="font-bold text-sm mb-1">Condition Breakdown</h3>
+          <p className="text-[11px] text-slate-500 mb-3">Reflex threshold classification</p>
+          <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -187,8 +204,8 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={42}
-                  outerRadius={72}
+                  innerRadius={44}
+                  outerRadius={70}
                   paddingAngle={3}
                 >
                   {condition_distribution
@@ -201,37 +218,40 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid grid-cols-2 gap-2 mt-2 text-xs">
+          <div className="grid grid-cols-2 gap-2 mt-3 text-xs">
             {condition_distribution.map((c) => (
-              <div key={c.name} className="flex items-center justify-between px-2 py-1 rounded bg-slate-50 dark:bg-slate-800/60">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: PIE_COLORS[c.name] }} />
+              <div key={c.name} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                <span className="flex items-center gap-1.5 text-[11px]">
+                  <span className="w-2 h-2 rounded-full" style={{ background: PIE_COLORS[c.name] }} />
                   {c.name}
                 </span>
-                <span className="font-semibold">{c.value}</span>
+                <span className="font-mono font-semibold tabular-nums">{c.value}</span>
               </div>
             ))}
           </div>
         </Card>
       </div>
 
-      {/* Priority distribution + Mini route map */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Priority + Mini Map */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-sm">Live Priority Distribution</h3>
+            <div>
+              <h3 className="font-bold text-sm">Priority Distribution</h3>
+              <p className="text-[11px] text-slate-500">Utility-based urgency tiers</p>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('schedule')}
-              className="text-xs text-emerald-600 hover:underline font-medium"
+              className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
             >
-              View Schedule →
+              View Schedule <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={priority_distribution} margin={{ top: 5, right: 10, left: -15, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
@@ -247,59 +267,65 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
 
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-sm">Mini Route Map</h3>
+            <div>
+              <h3 className="font-bold text-sm">Dispatch Route Preview</h3>
+              <p className="text-[11px] text-slate-500">Nearest Neighbor path on simulated 10×10 km grid</p>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('route')}
-              className="text-xs text-emerald-600 hover:underline font-medium"
+              className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
             >
-              Full Interactive Map →
+              Full Map <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <CityMap bins={mapBins} route={latest_run?.route} compact />
         </Card>
       </div>
 
-      {/* Recent Agent Messages */}
+      {/* Recent Message Bus Activity */}
       <Card className="p-5">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-sm">Recent Agent Messages</h3>
+          <div>
+            <h3 className="font-bold text-sm">Recent Message Bus Activity</h3>
+            <p className="text-[11px] text-slate-500">Latest persisted FIPA-ACL exchanges</p>
+          </div>
           <button
             type="button"
             onClick={() => onNavigate('communication')}
-            className="text-xs text-emerald-600 hover:underline font-medium"
+            className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
           >
-            Open Communication Console →
+            Message Console <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
         {recent_messages.length === 0 ? (
-          <div className="py-8 text-center text-sm text-slate-500">
-            No agent messages recorded yet. Run a simulation to observe real FIPA-ACL-inspired message exchanges.
+          <div className="py-8 text-center text-xs text-slate-500">
+            No messages logged yet. Run a simulation cycle to capture live inter-agent communication.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-800">
+              <thead className="text-left text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
                 <tr>
                   <th className="py-2 pr-3">#</th>
                   <th className="py-2 pr-3">Performative</th>
-                  <th className="py-2 pr-3">Sender → Receiver</th>
+                  <th className="py-2 pr-3">Route</th>
                   <th className="py-2 pr-3">Stage</th>
-                  <th className="py-2">Summary</th>
+                  <th className="py-2">Payload Summary</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {recent_messages.map((m) => (
-                  <tr key={m.message_id}>
-                    <td className="py-2 pr-3 font-mono text-slate-400">{m.sequence}</td>
-                    <td className="py-2 pr-3">
+                  <tr key={m.message_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td className="py-2.5 pr-3 font-mono text-slate-400 tabular-nums">{m.sequence}</td>
+                    <td className="py-2.5 pr-3">
                       <PerformativeBadge value={m.performative} />
                     </td>
-                    <td className="py-2 pr-3 font-medium">
+                    <td className="py-2.5 pr-3 font-medium">
                       {m.sender} → {m.receiver}
                     </td>
-                    <td className="py-2 pr-3 text-slate-500">{m.stage}</td>
-                    <td className="py-2 text-slate-600 dark:text-slate-300 truncate max-w-md">
+                    <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-500">{m.stage}</td>
+                    <td className="py-2.5 text-slate-600 dark:text-slate-300 truncate max-w-md">
                       {String(m.content.bin_id || m.content.event || m.content.action || '')}{' '}
                       {m.content.reason ? `— ${String(m.content.reason)}` : ''}
                     </td>
