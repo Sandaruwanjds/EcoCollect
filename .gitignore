@@ -221,3 +221,34 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# EcoCollect project-specific exclusions
+# ---------------------------------------------------------------
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/coverage/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# SQLite runtime databases (recreated automatically on startup)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs
+logs/
+
+# Local environment files (keep the example)
+.env.*
+!.env.example
+
+# Private academic documents (personal submission report, registration data)
+private/
+*.docx
+*.pdf

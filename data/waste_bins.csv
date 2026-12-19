@@ -1,0 +1,11 @@
+bin_id,location_name,location_type,x,y,fill_level,capacity_litres,odor_risk,waste_type,hours_since_collection,fill_rate_per_hour,odor_rate_per_hour,sensor_status
+BIN-001,Hospital,HOSPITAL,2,3,95,240,70,GENERAL,36,1.2,0.8,ONLINE
+BIN-002,Central Market,MARKET,4,6,92,360,90,ORGANIC,48,1.8,1.5,ONLINE
+BIN-003,Town Hall,CIVIC,1,5,65,240,20,PAPER,30,0.8,0.3,ONLINE
+BIN-004,Railway Station,RAILWAY_STATION,7,4,85,360,50,MIXED,40,1.5,0.6,ONLINE
+BIN-005,Public Park,PARK,3,8,30,120,10,ORGANIC,20,0.6,0.5,ONLINE
+BIN-006,School,SCHOOL,6,8,80,240,40,RECYCLABLE,24,1.0,0.6,ONLINE
+BIN-007,Residential A,RESIDENTIAL,8,2,45,240,20,MIXED,30,0.7,0.5,ONLINE
+BIN-008,Residential B,RESIDENTIAL,9,6,78,240,50,MIXED,52,0.9,0.6,ONLINE
+BIN-009,Shopping Complex,COMMERCIAL,5,2,88,360,65,RECYCLABLE,44,1.4,0.5,ONLINE
+BIN-010,Bus Station,BUS_STATION,2,9,55,240,30,MIXED,60,1.1,0.5,ONLINE
