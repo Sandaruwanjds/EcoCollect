@@ -106,7 +106,16 @@ export default function App() {
             {page === 'bins' && <SmartBinsPage bins={dashboard?.bins ?? []} onUpdated={refreshAll} />}
             {page === 'agents' && <AgentsPage agents={agents} status={dashboard?.simulation_status ?? null} />}
             {page === 'schedule' && <SchedulePage run={selectedRun} />}
-            {page === 'route' && <RoutePage bins={dashboard?.bins ?? []} run={selectedRun} metrics={selectedMetrics} />}
+            {page === 'route' && (
+              <RoutePage
+                bins={dashboard?.bins ?? []}
+                run={selectedRun}
+                metrics={selectedMetrics}
+                running={running}
+                onRunSimulation={handleRunSimulation}
+                onRefresh={refreshAll}
+              />
+            )}
             {page === 'communication' && <CommunicationPage history={history} latestRunId={selectedRun?.id} />}
             {page === 'lab' && (
               <SimulationLabPage
