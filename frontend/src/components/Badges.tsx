@@ -45,9 +45,15 @@ const PERFORMATIVE_STYLES: Record<string, string> = {
 
 export function ConditionBadge({ value }: { value: string }) {
   const style = CONDITION_STYLES[value] || CONDITION_STYLES.NORMAL
+  const isCritical = value === 'CRITICAL'
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wide ring-1 ring-inset ${style.badge}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ring-1 ring-inset ${style.badge}`}>
+      <span className="relative flex h-1.5 w-1.5">
+        {isCritical && (
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+        )}
+        <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${style.dot}`} />
+      </span>
       {value}
     </span>
   )
@@ -124,10 +130,11 @@ export function AnimatedCard({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/80 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 dark:hover:border-slate-700 transition-colors ${className}`}
+      initial={{ opacity: 0, y: 12, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -2, transition: { duration: 0.18 } }}
+      transition={{ duration: 0.3, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={`bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-emerald-950/80 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_20px_rgba(16,185,129,0.08)] hover:border-emerald-300/60 dark:hover:border-emerald-700/60 transition-all ${className}`}
     >
       {children}
     </motion.div>

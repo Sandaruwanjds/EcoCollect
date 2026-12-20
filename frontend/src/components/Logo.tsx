@@ -1,24 +1,35 @@
-export function EcoCollectLogo({ className = 'w-8 h-8' }: { className?: string }) {
+export function EcoCollectLogo({ className = 'w-10 h-10' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
+    <div
+      className={`inline-flex items-center justify-center shrink-0 ${className}`}
       aria-label="EcoCollect Logo"
     >
-      <rect width="36" height="36" rx="8" fill="#059669" />
-      <path
-        d="M10 23.5L15.5 14.5L21 19.5L26 12"
-        stroke="#FFFFFF"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <img
+        src="/ecocollect-icon.png"
+        alt="EcoCollect"
+        className="w-full h-full object-contain drop-shadow-[0_2px_8px_rgba(34,197,94,0.28)]"
       />
-      <circle cx="10" cy="23.5" r="2.2" fill="#A7F3D0" />
-      <circle cx="15.5" cy="14.5" r="2" fill="#FFFFFF" />
-      <circle cx="21" cy="19.5" r="2" fill="#FFFFFF" />
-      <circle cx="26" cy="12" r="2.4" fill="#ECFDF5" />
-    </svg>
+    </div>
+  )
+}
+
+export function EcoCollectFullLogo({ className = 'h-12' }: { className?: string }) {
+  return (
+    <div className={`inline-flex items-center gap-3 ${className}`}>
+      <img
+        src="/ecocollect-icon.png"
+        alt="EcoCollect"
+        className="h-full w-auto object-contain drop-shadow-[0_2px_8px_rgba(34,197,94,0.25)]"
+      />
+      <div className="leading-tight">
+        <div className="font-display font-extrabold text-xl tracking-tight">
+          <span className="text-emerald-950 dark:text-white">Eco</span>
+          <span className="text-emerald-600 dark:text-emerald-400">Collect</span>
+        </div>
+        <div className="text-[11px] font-medium text-slate-500 dark:text-emerald-200/70">
+          Intelligent Waste Management
+        </div>
+      </div>
+    </div>
   )
 }

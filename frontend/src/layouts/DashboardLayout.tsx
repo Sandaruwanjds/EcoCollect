@@ -1,21 +1,22 @@
 import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   BarChart3,
   BookOpen,
   CalendarRange,
   Clock,
-  Container,
+  FlaskConical,
   History,
   LayoutGrid,
+  MapPin,
   Menu,
+  MessageSquareCode,
   Moon,
   Network,
-  Route,
   Settings,
-  SlidersHorizontal,
+  Sparkles,
   Sun,
-  Terminal,
+  Trash2,
   X,
 } from 'lucide-react'
 import { EcoCollectLogo } from '../components/Logo'
@@ -41,17 +42,17 @@ const NAV_GROUPS: Array<{
     label: 'Operations',
     items: [
       { key: 'overview', label: 'Overview', subtitle: 'Operational summary & fleet telemetry', icon: LayoutGrid },
-      { key: 'bins', label: 'Smart Bins', subtitle: 'Simulated sensor inventory & status', icon: Container },
+      { key: 'bins', label: 'Smart Bins', subtitle: 'Simulated sensor inventory & status', icon: Trash2 },
       { key: 'schedule', label: 'Collection Schedule', subtitle: 'Utility-ranked collection queue', icon: CalendarRange },
-      { key: 'route', label: 'Route Optimization', subtitle: 'Capacity-aware Nearest Neighbor dispatch', icon: Route },
+      { key: 'route', label: 'Route Optimization', subtitle: 'Capacity-aware Nearest Neighbor dispatch', icon: MapPin },
     ],
   },
   {
     label: 'Multi-Agent System',
     items: [
       { key: 'agents', label: 'Intelligent Agents', subtitle: 'Autonomous architecture & PEAS profiles', icon: Network },
-      { key: 'communication', label: 'Agent Communication', subtitle: 'Persisted FIPA-ACL message bus log', icon: Terminal },
-      { key: 'lab', label: 'Simulation Lab', subtitle: 'Scenario runner & step-by-step control', icon: SlidersHorizontal },
+      { key: 'communication', label: 'Agent Communication', subtitle: 'Persisted FIPA-ACL message bus log', icon: MessageSquareCode },
+      { key: 'lab', label: 'Simulation Lab', subtitle: 'Scenario runner & step-by-step control', icon: FlaskConical },
     ],
   },
   {
@@ -88,19 +89,31 @@ export function DashboardLayout({
   const currentNav = ALL_NAV_ITEMS.find((n) => n.key === page) ?? ALL_NAV_ITEMS[0]
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-navy-900 text-slate-300 border-r border-white/[0.06]">
+    <div className="flex flex-col h-full bg-navy-900 text-emerald-100/80 border-r border-emerald-500/10">
       {/* Brand header */}
-      <div className="flex items-center gap-3 px-5 h-16 border-b border-white/[0.06]">
-        <EcoCollectLogo className="w-8 h-8 shrink-0" />
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.01 }}
+        whileTap={{ scale: 0.99 }}
+        onClick={() => {
+          onNavigate('overview')
+          setMobileOpen(false)
+        }}
+        className="flex items-center gap-3 px-4 h-[72px] text-left border-b border-emerald-500/15 bg-gradient-to-r from-emerald-950/80 via-navy-900 to-navy-900 hover:from-emerald-900/50 transition-colors"
+      >
+        <motion.div whileHover={{ rotate: [-3, 3, 0] }} transition={{ duration: 0.4 }}>
+          <EcoCollectLogo className="w-11 h-11" />
+        </motion.div>
         <div className="min-w-0">
-          <div className="font-display font-bold text-[15px] text-white tracking-tight leading-tight">
-            EcoCollect
+          <div className="font-display font-extrabold text-[18px] tracking-tight leading-none">
+            <span className="text-white">Eco</span>
+            <span className="text-emerald-400">Collect</span>
           </div>
-          <div className="text-[11px] text-slate-400 leading-tight truncate">
-            Waste Intelligence Platform
+          <div className="text-[10.5px] font-medium text-emerald-200/60 leading-tight mt-1 truncate">
+            Smart Waste Intelligence
           </div>
         </div>
-      </div>
+      </motion.button>
 
       {/* Grouped navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
@@ -113,29 +126,39 @@ export function DashboardLayout({
               {group.items.map(({ key, label, icon: Icon }) => {
                 const active = page === key
                 return (
-                  <button
+                  <motion.button
                     key={key}
                     type="button"
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       onNavigate(key)
                       setMobileOpen(false)
                     }}
-                    className={`relative w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+                    className={`relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-colors ${
                       active
-                        ? 'text-white bg-white/[0.08]'
-                        : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
+                        ? 'text-white bg-emerald-500/15 shadow-sm ring-1 ring-inset ring-emerald-400/20'
+                        : 'text-emerald-100/65 hover:text-white hover:bg-white/[0.05]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="sidebar-active-pill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-500"
+                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-emerald-400"
                       />
                     )}
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-emerald-400' : 'text-slate-500'}`} />
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                        active
+                          ? 'bg-emerald-500/25 text-emerald-300'
+                          : 'bg-white/[0.04] text-emerald-200/50'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
                     <span className="truncate">{label}</span>
-                  </button>
+                  </motion.button>
                 )
               })}
             </div>
@@ -158,7 +181,7 @@ export function DashboardLayout({
   )
 
   return (
-    <div className="min-h-screen flex bg-[#f8fafc] dark:bg-navy-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex bg-[#f6faf7] dark:bg-navy-950 text-slate-900 dark:text-slate-100">
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
@@ -201,22 +224,37 @@ export function DashboardLayout({
                 {simulatedTime.replace('T', ' ').slice(0, 16)}
               </span>
             )}
-            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-600/20">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-600/20">
+              <Sparkles className="w-3 h-3 text-emerald-500" />
               Simulated Environment
             </span>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.06, rotate: 12 }}
+              whileTap={{ scale: 0.92 }}
               onClick={onToggleTheme}
-              className="p-2 rounded-lg border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-2 rounded-xl border border-slate-200/80 dark:border-emerald-900/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors"
               title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-label="Toggle theme"
             >
-              {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
-            </button>
+              {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-emerald-700" />}
+            </motion.button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8 max-w-[1440px] w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 lg:p-8 max-w-[1440px] w-full mx-auto">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={page}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </main>
       </div>
     </div>
   )

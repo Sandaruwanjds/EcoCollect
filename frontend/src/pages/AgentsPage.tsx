@@ -91,13 +91,21 @@ export function AgentsPage({ agents, status }: AgentsPageProps) {
 
                 {idx < agents.length - 1 && (
                   <div className="flex flex-col items-center justify-center py-2 text-center">
-                    <div className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-slate-700 dark:text-slate-200">
+                    <motion.div
+                      animate={{ x: [0, 4, 0] }}
+                      transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full ring-1 ring-emerald-500/20"
+                    >
                       {idx === 0 ? 'INFORM / FAILURE' : 'PROPOSE / REQUEST'}
                       <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
-                    </div>
-                    <div className="font-mono text-[10px] text-slate-400 mt-0.5">
+                    </motion.div>
+                    <motion.div
+                      animate={{ x: [0, -3, 0] }}
+                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+                      className="font-mono text-[10px] text-slate-400 mt-1"
+                    >
                       {idx === 0 ? '← INFORM (collected)' : '← ACCEPT / REJECT / CONFIRM'}
-                    </div>
+                    </motion.div>
                   </div>
                 )}
               </div>

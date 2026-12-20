@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Grid3X3, Map as MapIcon } from 'lucide-react'
 import { Card } from '../components/Badges'
 import { CityMap, type MapBinPoint } from '../components/CityMap'
+import { COLOMBO_BIN_COORDS, ColomboMap } from '../components/ColomboMap'
 import type { BinItem, SimulationDetail, SimulationMetrics } from '../types'
 
 interface RoutePageProps {
@@ -12,6 +14,7 @@ interface RoutePageProps {
 export function RoutePage({ bins, run, metrics }: RoutePageProps) {
   const [showBaseline, setShowBaseline] = useState(true)
   const [baselineChoice, setBaselineChoice] = useState<'baseline_a' | 'baseline_b'>('baseline_a')
+  const [mapMode, setMapMode] = useState<'colombo' | 'grid'>('colombo')
 
   const mapBins: MapBinPoint[] = run?.initial_snapshot?.length
     ? run.initial_snapshot.map((b) => ({
@@ -63,14 +66,42 @@ export function RoutePage({ bins, run, metrics }: RoutePageProps) {
       <Card className="p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold">Simulated City Map — Nearest Neighbor Route</h2>
+            <h2 className="text-base font-semibold">
+              {mapMode === 'colombo'
+                ? 'Colombo Municipal Route Map'
+                : 'Simulated City Route Grid'}
+            </h2>
             <p className="text-xs text-slate-500">
               {run
                 ? `Run ${run.id}: Depot → ${run.route?.bin_sequence?.join(' → ') || 'No stops'} → Depot`
                 : 'Run a simulation to generate an intelligent collection route.'}
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-900">
+              <button
+                type="button"
+                onClick={() => setMapMode('colombo')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors ${
+                  mapMode === 'colombo'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <MapIcon className="w-3.5 h-3.5" /> Colombo Map
+              </button>
+              <button
+                type="button"
+                onClick={() => setMapMode('grid')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors ${
+                  mapMode === 'grid'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Grid3X3 className="w-3.5 h-3.5" /> Grid (km)
+              </button>
+            </div>
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
@@ -93,12 +124,21 @@ export function RoutePage({ bins, run, metrics }: RoutePageProps) {
           </div>
         </div>
 
-        <CityMap
-          bins={mapBins}
-          route={run?.route}
-          comparisonRoute={comparisonRoute}
-          showComparison={showBaseline}
-        />
+        {mapMode === 'colombo' ? (
+          <ColomboMap
+            bins={mapBins}
+            route={run?.route}
+            comparisonRoute={comparisonRoute}
+            showComparison={showBaseline}
+          />
+        ) : (
+          <CityMap
+            bins={mapBins}
+            route={run?.route}
+            comparisonRoute={comparisonRoute}
+            showComparison={showBaseline}
+          />
+        )}
       </Card>
 
       {/* Stop-by-stop table + comparison */}
@@ -125,7 +165,18 @@ export function RoutePage({ bins, run, metrics }: RoutePageProps) {
                     <tr key={s.sequence}>
                       <td className="py-2 pr-3 font-mono">{s.sequence}</td>
                       <td className="py-2 pr-3 font-semibold">
-                        {s.stop_type === 'DEPOT' ? 'Depot' : s.bin_id}
+                        {s.stop_type === 'DEPOT' ? (
+                          'CMC Depot'
+                        ) : (
+                          <span>
+                            {s.bin_id}{' '}
+                            {s.bin_id && COLOMBO_BIN_COORDS[s.bin_id] && (
+                              <span className="font-normal text-slate-500">
+                                ({COLOMBO_BIN_COORDS[s.bin_id].landmark})
+                              </span>
+                            )}
+                          </span>
+                        )}
                       </td>
                       <td className="py-2 pr-3 font-mono">({s.x}, {s.y})</td>
                       <td className="py-2 pr-3">{s.leg_distance.toFixed(2)} km</td>

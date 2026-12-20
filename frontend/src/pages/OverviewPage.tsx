@@ -24,7 +24,8 @@ import {
   YAxis,
 } from 'recharts'
 import { AnimatedCard, Card, PerformativeBadge, conditionHex } from '../components/Badges'
-import { CityMap, type MapBinPoint } from '../components/CityMap'
+import type { MapBinPoint } from '../components/CityMap'
+import { ColomboMap } from '../components/ColomboMap'
 import type { DashboardData } from '../types'
 import type { PageKey } from '../layouts/DashboardLayout'
 
@@ -64,14 +65,14 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
   const { kpis, bins, condition_distribution, priority_distribution, latest_run, recent_messages } = data
 
   const kpiCards = [
-    { label: 'Total Bins', value: String(kpis.total_bins), icon: Container, accent: 'border-t-slate-400', tone: 'text-slate-900 dark:text-white' },
-    { label: 'Critical Bins', value: String(kpis.critical_bins), icon: AlertCircle, accent: 'border-t-red-500', tone: 'text-red-600 dark:text-red-400' },
-    { label: 'Collection Required', value: String(kpis.collection_required), icon: Clock, accent: 'border-t-orange-500', tone: 'text-orange-600 dark:text-orange-400' },
-    { label: 'Collected Bins', value: String(kpis.collected_bins), icon: CheckCircle2, accent: 'border-t-emerald-500', tone: 'text-emerald-600 dark:text-emerald-400' },
-    { label: 'Active Agents', value: String(kpis.active_agents), icon: Network, accent: 'border-t-indigo-500', tone: 'text-slate-900 dark:text-white' },
-    { label: 'Truck Utilization', value: `${kpis.truck_utilization.toFixed(1)}%`, icon: Truck, accent: 'border-t-teal-500', tone: 'text-teal-600 dark:text-teal-400' },
-    { label: 'Route Distance', value: `${kpis.collection_distance.toFixed(2)} km`, icon: Navigation, accent: 'border-t-sky-500', tone: 'text-sky-600 dark:text-sky-400' },
-    { label: 'Deferred Requests', value: String(kpis.deferred_requests), icon: AlertCircle, accent: 'border-t-rose-500', tone: 'text-rose-600 dark:text-rose-400' },
+    { label: 'Total Bins', value: String(kpis.total_bins), icon: Container, accent: 'border-t-emerald-500', tone: 'text-slate-900 dark:text-white', iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' },
+    { label: 'Critical Bins', value: String(kpis.critical_bins), icon: AlertCircle, accent: 'border-t-red-500', tone: 'text-red-600 dark:text-red-400', iconBg: 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400' },
+    { label: 'Collection Required', value: String(kpis.collection_required), icon: Clock, accent: 'border-t-orange-500', tone: 'text-orange-600 dark:text-orange-400', iconBg: 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400' },
+    { label: 'Collected Bins', value: String(kpis.collected_bins), icon: CheckCircle2, accent: 'border-t-emerald-500', tone: 'text-emerald-600 dark:text-emerald-400', iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' },
+    { label: 'Active Agents', value: String(kpis.active_agents), icon: Network, accent: 'border-t-indigo-500', tone: 'text-slate-900 dark:text-white', iconBg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400' },
+    { label: 'Truck Utilization', value: `${kpis.truck_utilization.toFixed(1)}%`, icon: Truck, accent: 'border-t-teal-500', tone: 'text-teal-600 dark:text-teal-400', iconBg: 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400' },
+    { label: 'Route Distance', value: `${kpis.collection_distance.toFixed(2)} km`, icon: Navigation, accent: 'border-t-sky-500', tone: 'text-sky-600 dark:text-sky-400', iconBg: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400' },
+    { label: 'Deferred Requests', value: String(kpis.deferred_requests), icon: AlertCircle, accent: 'border-t-rose-500', tone: 'text-rose-600 dark:text-rose-400', iconBg: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400' },
   ]
 
   const mapBins: MapBinPoint[] = latest_run?.initial_snapshot?.length
@@ -138,14 +139,20 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
         {kpiCards.map((k, idx) => {
           const Icon = k.icon
           return (
-            <AnimatedCard key={k.label} delay={idx * 0.035} className={`p-4 border-t-2 ${k.accent}`}>
-              <div className="flex items-center justify-between">
+            <AnimatedCard key={k.label} delay={idx * 0.04} className={`p-4 border-t-2 ${k.accent} group`}>
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {k.label}
                 </span>
-                <Icon className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+                <motion.div
+                  whileHover={{ scale: 1.15, rotate: 6 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${k.iconBg}`}
+                >
+                  <Icon className="w-4 h-4" />
+                </motion.div>
               </div>
-              <div className={`mt-2.5 text-2xl font-display font-bold tracking-tight tabular-nums ${k.tone}`}>
+              <div className={`mt-2 text-2xl font-display font-bold tracking-tight tabular-nums ${k.tone}`}>
                 {k.value}
               </div>
             </AnimatedCard>
@@ -268,8 +275,8 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h3 className="font-bold text-sm">Dispatch Route Preview</h3>
-              <p className="text-[11px] text-slate-500">Nearest Neighbor path on simulated 10×10 km grid</p>
+              <h3 className="font-bold text-sm">Colombo Dispatch Route Preview</h3>
+              <p className="text-[11px] text-slate-500">Nearest Neighbor path across Colombo Municipal landmarks</p>
             </div>
             <button
               type="button"
@@ -279,7 +286,7 @@ export function OverviewPage({ data, running, onRunSimulation, onRefresh, onNavi
               Full Map <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <CityMap bins={mapBins} route={latest_run?.route} compact />
+          <ColomboMap bins={mapBins} route={latest_run?.route} compact />
         </Card>
       </div>
 

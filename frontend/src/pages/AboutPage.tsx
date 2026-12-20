@@ -1,13 +1,22 @@
 import { AnimatedCard, Card } from '../components/Badges'
+import { EcoCollectFullLogo } from '../components/Logo'
 
 export function AboutPage() {
   return (
     <div className="space-y-6 max-w-4xl">
-      <Card className="p-6 space-y-3">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-          EEI6320 / EES6320 · Project 5 · The Open University of Sri Lanka
+      <Card className="p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-200/70 dark:border-slate-800">
+          <EcoCollectFullLogo className="h-14" />
+          <div className="text-right">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              EEI6320 / EES6320 · Project 5
+            </div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              The Open University of Sri Lanka
+            </div>
+          </div>
         </div>
-        <h2 className="text-lg font-bold">EcoCollect — Municipal Waste Intelligence Platform</h2>
+        <h2 className="text-lg font-bold">Intelligent Waste Management &amp; Collection System</h2>
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           EcoCollect is a full-stack multi-agent prototype demonstrating how three autonomous software agents cooperate
           through a FIPA-ACL-inspired message bus to monitor waste levels, prioritize urgent collection requests, and plan
