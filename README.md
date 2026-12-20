@@ -1,6 +1,6 @@
 # EcoCollect — Intelligent Multi-Agent Waste Management and Collection System
 
-**EcoCollect** is an academic multi-agent system prototype developed for **EEI6320 / EES6320 – Intelligent Systems and Agent Technology (Project 5)** at **The Open University of Sri Lanka**.
+**EcoCollect** is an academic multi-agent system prototype developed for **EEI6320 – Intelligent Systems and Agent Technology (Project 5)** at **The Open University of Sri Lanka**.
 
 It demonstrates three autonomous software agents cooperating through a FIPA-ACL-inspired structured message bus to monitor waste bin fill levels, prioritize urgent collection requests, and plan capacity-aware collection routes on a simulated urban dataset.
 

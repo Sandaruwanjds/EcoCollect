@@ -156,11 +156,11 @@ export function DashboardLayout({
         ))}
       </nav>
 
-      {/* Decorative eco-city footer illustration */}
-      <div className="relative z-10 pt-2">
+      {/* Decorative eco-city & recycling truck footer */}
+      <div className="relative z-10 pt-1">
         <svg
-          viewBox="0 0 260 88"
-          className="w-full h-[76px] block select-none pointer-events-none"
+          viewBox="0 0 260 104"
+          className="w-full h-[94px] block select-none pointer-events-none"
           preserveAspectRatio="none"
         >
           <defs>
@@ -169,33 +169,44 @@ export function DashboardLayout({
               <stop offset="100%" stopColor="#059669" stopOpacity="0.85" />
             </linearGradient>
             <linearGradient id="sb-hill-2" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#22c55e" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#15803d" stopOpacity="0.95" />
+              <stop offset="0%" stopColor="#22c55e" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#15803d" stopOpacity="0.98" />
             </linearGradient>
           </defs>
-          {/* Distant skyline silhouettes */}
-          <g fill="#10b981" fillOpacity="0.16">
-            <rect x="14" y="28" width="16" height="44" rx="2" />
-            <rect x="34" y="18" width="20" height="54" rx="2" />
-            <rect x="58" y="34" width="14" height="38" rx="2" />
-            <rect x="78" y="24" width="18" height="48" rx="2" />
-            <rect x="102" y="38" width="16" height="34" rx="2" />
+          {/* Distant skyline */}
+          <g fill="#10b981" fillOpacity="0.18">
+            <rect x="18" y="34" width="16" height="44" rx="2" />
+            <rect x="38" y="22" width="20" height="56" rx="2" />
+            <rect x="62" y="38" width="15" height="40" rx="2" />
+            <rect x="82" y="28" width="18" height="50" rx="2" />
+            <rect x="106" y="40" width="16" height="38" rx="2" />
           </g>
-          {/* Floating eco leaves */}
-          <path d="M196 18 C206 10, 218 14, 212 26 C206 32, 194 28, 196 18 Z" fill="#4ade80" fillOpacity="0.6" />
-          <path d="M168 30 C175 24, 184 26, 180 35 C176 40, 166 37, 168 30 Z" fill="#86efac" fillOpacity="0.45" />
           {/* Rolling hills */}
-          <path d="M0 64 Q75 40 155 62 T260 52 L260 88 L0 88 Z" fill="url(#sb-hill-1)" />
-          <path d="M0 74 Q95 54 190 72 T260 66 L260 88 L0 88 Z" fill="url(#sb-hill-2)" />
+          <path d="M0 74 Q75 52 155 72 T260 62 L260 104 L0 104 Z" fill="url(#sb-hill-1)" />
+          <path d="M0 84 Q95 66 190 82 T260 76 L260 104 L0 104 Z" fill="url(#sb-hill-2)" />
+          {/* Trees */}
+          <circle cx="222" cy="54" r="18" fill="#22c55e" fillOpacity="0.85" />
+          <circle cx="204" cy="64" r="12" fill="#16a34a" />
+          <circle cx="32" cy="64" r="11" fill="#16a34a" />
+          {/* Recycling Truck */}
+          <g transform="translate(86, 44)">
+            <rect x="0" y="4" width="60" height="34" rx="5" fill="#22c55e" />
+            <rect x="4" y="8" width="52" height="26" rx="3" fill="#16a34a" />
+            <path d="M30 14 L35 24 H25 Z" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinejoin="round" />
+            <path d="M62 14 H76 C80 14 83 17 84 21 L86 33 C86 36 83 38 79 38 H62 Z" fill="#15803d" />
+            <path d="M65 18 H75 L78 26 H65 Z" fill="#bbf7d0" />
+            <circle cx="16" cy="40" r="7" fill="#0f172a" />
+            <circle cx="16" cy="40" r="3" fill="#e2e8f0" />
+            <circle cx="72" cy="40" r="7" fill="#0f172a" />
+            <circle cx="72" cy="40" r="3" fill="#e2e8f0" />
+          </g>
         </svg>
-        <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between text-[11px] text-white/95 font-medium">
-          <span className="inline-flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-            </span>
-            Engine Ready · 3 Agents
+        <div className="px-4 py-2.5 bg-[#041d1c] border-t border-emerald-500/15 flex items-center gap-2 text-[11px] text-emerald-100/90 font-medium">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
           </span>
+          Engine Ready · 3 Agents
         </div>
       </div>
     </div>
@@ -220,8 +231,26 @@ export function DashboardLayout({
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-white/85 dark:bg-navy-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="relative sticky top-0 z-30 bg-white/90 dark:bg-navy-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-emerald-950/80 px-4 lg:px-8 h-16 flex items-center justify-between gap-4 overflow-hidden">
+          {/* Subtle centered eco-city silhouette */}
+          <svg
+            viewBox="0 0 260 56"
+            className="hidden xl:block pointer-events-none select-none absolute left-1/2 -translate-x-1/2 bottom-0 w-64 h-12 opacity-65 dark:opacity-25"
+          >
+            <g fill="#10b981" fillOpacity="0.24">
+              <rect x="48" y="20" width="14" height="36" rx="2" />
+              <rect x="66" y="10" width="18" height="46" rx="2" />
+              <rect x="88" y="24" width="14" height="32" rx="2" />
+              <rect x="106" y="14" width="18" height="42" rx="2" />
+              <rect x="128" y="22" width="16" height="34" rx="2" />
+            </g>
+            <circle cx="176" cy="24" r="14" fill="#22c55e" fillOpacity="0.7" />
+            <rect x="174.5" y="34" width="3" height="18" fill="#15803d" />
+            <circle cx="158" cy="34" r="9" fill="#16a34a" fillOpacity="0.75" />
+            <path d="M10 56 Q130 38 250 56 Z" fill="#22c55e" fillOpacity="0.5" />
+          </svg>
+
+          <div className="relative z-10 flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
@@ -230,6 +259,9 @@ export function DashboardLayout({
             >
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
+            <span className="hidden sm:flex w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 items-center justify-center shrink-0">
+              <currentNav.icon className="w-5 h-5" />
+            </span>
             <div className="min-w-0">
               <h1 className="text-[18px] font-extrabold tracking-tight truncate flex items-center gap-1.5">
                 {currentNav.label}

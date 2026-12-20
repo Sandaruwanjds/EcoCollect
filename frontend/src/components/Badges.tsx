@@ -27,6 +27,8 @@ const STATUS_STYLES: Record<string, string> = {
   PROPOSED: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/25',
   DEFERRED: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25',
   REJECTED: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25',
+  ABORTED: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25',
+  FAILED: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/25',
   SKIPPED: 'bg-slate-100 text-slate-600 ring-slate-500/15 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700',
   NOT_REQUIRED: 'bg-slate-100 text-slate-600 ring-slate-500/15 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700',
   PENDING: 'bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700',
@@ -74,8 +76,15 @@ export function PriorityBadge({ value }: { value: string }) {
 }
 
 export function StatusBadge({ value }: { value: string }) {
+  const prefix =
+    value === 'COMPLETED' || value === 'COLLECTED' || value === 'ACCEPTED'
+      ? '✓ '
+      : value === 'ABORTED' || value === 'FAILED' || value === 'REJECTED'
+        ? '✕ '
+        : ''
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ring-1 ring-inset ${STATUS_STYLES[value] || STATUS_STYLES.SKIPPED}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ring-1 ring-inset ${STATUS_STYLES[value] || STATUS_STYLES.SKIPPED}`}>
+      {prefix}
       {value.replace(/_/g, ' ')}
     </span>
   )

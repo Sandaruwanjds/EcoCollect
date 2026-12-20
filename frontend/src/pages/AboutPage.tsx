@@ -9,7 +9,7 @@ export function AboutPage() {
           <EcoCollectFullLogo className="h-14" />
           <div className="text-right">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              EEI6320 / EES6320 · Project 5
+              EEI6320 · Project 5
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
               The Open University of Sri Lanka
