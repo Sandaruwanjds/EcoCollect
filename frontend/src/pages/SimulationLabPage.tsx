@@ -3,7 +3,9 @@ import { motion } from 'framer-motion'
 import {
   AlertTriangle,
   BarChart2,
+  CheckCircle2,
   Clock,
+  Database,
   Dices,
   FastForward,
   Flame,
@@ -12,6 +14,7 @@ import {
   LayoutGrid,
   Leaf,
   List,
+  MapPin,
   Play,
   RefreshCw,
   RotateCcw,
@@ -21,12 +24,16 @@ import {
   Truck,
 } from 'lucide-react'
 import { AnimatedCard, Card } from '../components/Badges'
+import type { MapBinPoint } from '../components/CityMap'
+import { ColomboMap } from '../components/ColomboMap'
 import { api } from '../services/api'
-import type { ScenarioItem, SimulationStatus } from '../types'
+import type { BinItem, ScenarioItem, SimulationDetail, SimulationStatus } from '../types'
 
 interface SimulationLabPageProps {
   settings: Record<string, unknown>
   status: SimulationStatus | null
+  bins?: BinItem[]
+  latestRun?: SimulationDetail | null
   onChanged: () => void
 }
 
@@ -68,8 +75,20 @@ function getScenarioStyle(key: string) {
   }
 }
 
-export function SimulationLabPage({ settings, status, onChanged }: SimulationLabPageProps) {
+export function SimulationLabPage({
+  settings,
+  status,
+  bins = [],
+  latestRun = null,
+  onChanged,
+}: SimulationLabPageProps) {
   const [scenarios, setScenarios] = useState<ScenarioItem[]>([])
+  const [datasets, setDatasets] = useState<
+    Array<{ key: string; title: string; subtitle: string; zone: string; file: string }>
+  >([])
+  const [activeDataset, setActiveDataset] = useState<string>(
+    String(settings.active_dataset || 'colombo_central'),
+  )
   const [capacity, setCapacity] = useState<number>(Number(settings.truck_capacity_litres || 2500))
   const [threshold, setThreshold] = useState<number>(Number(settings.collection_threshold || 75))
   const [seed, setSeed] = useState<number>(Number(settings.random_seed || 42))
@@ -82,13 +101,39 @@ export function SimulationLabPage({ settings, status, onChanged }: SimulationLab
 
   useEffect(() => {
     api.scenarios().then((r) => setScenarios(r.items)).catch(() => {})
+    api
+      .datasets()
+      .then((r) => {
+        setDatasets(r.items)
+        setActiveDataset(r.active_dataset)
+      })
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
     if (settings.truck_capacity_litres) setCapacity(Number(settings.truck_capacity_litres))
     if (settings.collection_threshold) setThreshold(Number(settings.collection_threshold))
     if (settings.random_seed !== undefined) setSeed(Number(settings.random_seed))
+    if (settings.active_dataset) setActiveDataset(String(settings.active_dataset))
   }, [settings])
+
+  const mapBins: MapBinPoint[] = latestRun?.initial_snapshot?.length
+    ? latestRun.initial_snapshot.map((b) => ({
+        bin_id: String(b.bin_id),
+        location_name: String(b.location_name),
+        x: Number(b.x),
+        y: Number(b.y),
+        fill_level: Number(b.fill_level),
+        condition: String(b.condition || 'NORMAL'),
+      }))
+    : bins.map((b) => ({
+        bin_id: b.id,
+        location_name: b.location_name,
+        x: b.x,
+        y: b.y,
+        fill_level: b.fill_level,
+        condition: b.condition,
+      }))
 
   const wrap = async (fn: () => Promise<string>) => {
     setBusy(true)
@@ -311,6 +356,114 @@ export function SimulationLabPage({ settings, status, onChanged }: SimulationLab
             ))}
           </div>
         </Card>
+      )}
+
+      {/* 3 Colombo Zone Datasets Switcher + Live Map Preview */}
+      {datasets.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <h3 className="text-sm font-bold">Colombo Zone Datasets (3 Synthetic Datasets)</h3>
+            </div>
+            <span className="text-[11px] text-slate-500">
+              Switch dataset to inspect different Colombo zones &amp; colored truck routes live
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {datasets.map((ds, idx) => {
+              const isSelected = activeDataset === ds.key
+              const accents = [
+                'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
+                'bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400',
+                'bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-400',
+              ]
+              return (
+                <AnimatedCard
+                  key={ds.key}
+                  delay={idx * 0.04}
+                  className={`p-4 rounded-2xl border-2 flex flex-col justify-between gap-3.5 ${
+                    isSelected
+                      ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30'
+                      : 'border-slate-200/80 dark:border-slate-800'
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${accents[idx % accents.length]}`}>
+                          <MapPin className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                            Dataset 0{idx + 1} · {ds.file}
+                          </div>
+                          <h4 className="font-bold text-sm leading-tight">{ds.title}</h4>
+                        </div>
+                      </div>
+                      {isSelected && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 shrink-0">
+                          <CheckCircle2 className="w-3 h-3" /> Active
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{ds.subtitle}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        wrap(async () => {
+                          const res = await api.switchDataset(ds.key, true)
+                          setActiveDataset(res.active_dataset)
+                          return `Switched to "${ds.title}" and ran dispatch: ${res.latest_run?.collected_bins ?? 0} collected, ${(res.latest_run?.total_distance ?? 0).toFixed(2)} km.`
+                        })
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                    >
+                      <Play className="w-3 h-3 fill-current" /> Load &amp; Run
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        wrap(async () => {
+                          const res = await api.switchDataset(ds.key, false)
+                          setActiveDataset(res.active_dataset)
+                          return `Loaded "${ds.title}" (${ds.file}). Ready to inspect or run.`
+                        })
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5 text-slate-500" /> Load Only
+                    </button>
+                  </div>
+                </AnimatedCard>
+              )
+            })}
+          </div>
+
+          {/* Live Multi-Colored Colombo Map right inside Simulation Lab */}
+          <Card className="p-5 rounded-2xl space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="font-bold text-sm">Live Colombo Route Map (Multi-Colored Path Preview)</h3>
+              </div>
+              <span className="text-[11px] text-slate-500">
+                Click any colored route segment or bin marker to inspect details
+              </span>
+            </div>
+            <ColomboMap
+              bins={mapBins}
+              route={latestRun?.route}
+              datasetKey={activeDataset}
+            />
+          </Card>
+        </div>
       )}
 
       {/* Predefined Evaluation Scenarios */}

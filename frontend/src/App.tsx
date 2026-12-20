@@ -112,6 +112,7 @@ export default function App() {
                 run={selectedRun}
                 metrics={selectedMetrics}
                 running={running}
+                activeDataset={String(dashboard?.settings?.active_dataset || 'colombo_central')}
                 onRunSimulation={handleRunSimulation}
                 onRefresh={refreshAll}
               />
@@ -121,6 +122,8 @@ export default function App() {
               <SimulationLabPage
                 settings={dashboard?.settings ?? {}}
                 status={dashboard?.simulation_status ?? null}
+                bins={dashboard?.bins ?? []}
+                latestRun={selectedRun}
                 onChanged={refreshAll}
               />
             )}

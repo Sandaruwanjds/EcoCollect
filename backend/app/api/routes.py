@@ -12,6 +12,7 @@ import json
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -34,7 +35,7 @@ from app.schemas import (
     SimulationResetRequest,
     SimulationRunRequest,
 )
-from app.seed import restore_bins
+from app.seed import DATASETS, list_datasets, restore_bins
 from app.services.queries import (
     get_bin,
     latest_completed_run,
@@ -393,6 +394,57 @@ def api_advance_simulation(
         raise _handle_sim_error(exc)
 
 
+class DatasetSwitchRequest(BaseModel):
+    dataset: str
+    run_after: bool = False
+
+
+@router.get("/datasets", tags=["Simulation"])
+def api_list_datasets(db: Session = Depends(get_db)) -> dict[str, Any]:
+    current = load_settings(db)
+    active = str(current.get("active_dataset") or "colombo_central")
+    return {"active_dataset": active, "items": list_datasets()}
+
+
+@router.post("/simulation/dataset", tags=["Simulation"])
+def api_switch_dataset(
+    payload: DatasetSwitchRequest,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    if payload.dataset not in DATASETS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown dataset '{payload.dataset}'. Choose from: {', '.join(DATASETS)}",
+        )
+    try:
+        with sim_engine.exclusive():
+            sim_engine.abort_active(db)
+            restore_bins(db, dataset_key=payload.dataset)
+            save_setting(db, "active_dataset", payload.dataset)
+            save_setting(db, "simulated_time", SIMULATION_EPOCH.isoformat())
+            truck = db.get(TruckORM, "TRUCK-01")
+            if truck is not None:
+                truck.last_load_litres = 0.0
+                truck.status = "AT_DEPOT"
+            db.commit()
+
+        latest_run = None
+        if payload.run_after:
+            run_ids = sim_engine.run(db, cycles=1, advance_hours=0.0)
+            latest = db.get(SimulationRunORM, run_ids[-1])
+            latest_run = run_detail(db, latest) if latest else None
+
+        return {
+            "active_dataset": payload.dataset,
+            "dataset": DATASETS[payload.dataset],
+            "bins": list_bins(db),
+            "latest_run": latest_run,
+        }
+    except Exception as exc:
+        db.rollback()
+        raise _handle_sim_error(exc)
+
+
 @router.post("/simulation/reset", tags=["Simulation"])
 def api_reset_simulation(
     payload: Optional[SimulationResetRequest] = None,
@@ -408,6 +460,7 @@ def api_reset_simulation(
                 set_truck_capacity(db, float(scenario_info["truck_capacity_litres"]))
             else:
                 restore_bins(db)
+                save_setting(db, "active_dataset", "colombo_central")
                 for key, value in DEFAULT_SYSTEM_SETTINGS.items():
                     if key == "truck_capacity_litres":
                         set_truck_capacity(db, float(DEFAULT_TRUCK_CAPACITY_L))

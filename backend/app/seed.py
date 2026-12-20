@@ -36,9 +36,56 @@ SETTING_DESCRIPTIONS = {
 }
 
 
-def load_dataset(path: Path | None = None) -> list[dict[str, Any]]:
+DATASETS: dict[str, dict[str, Any]] = {
+    "colombo_central": {
+        "key": "colombo_central",
+        "title": "Colombo Central Zone",
+        "subtitle": "Hospital, Pettah Market, Town Hall, Maradana & Galle Face",
+        "file": "waste_bins.csv",
+        "zone": "Central Metro",
+    },
+    "colombo_north": {
+        "key": "colombo_north",
+        "title": "Colombo North & Port Zone",
+        "subtitle": "Peliyagoda Fish Market, Modara, Kotahena, Dematagoda & Port Gate",
+        "file": "waste_bins_north.csv",
+        "zone": "North & Port",
+    },
+    "colombo_south": {
+        "key": "colombo_south",
+        "title": "Colombo South & Coastal Zone",
+        "subtitle": "Colombo Central Hospital, Wellawatte, Dehiwala, Nugegoda & Ratmalana",
+        "file": "waste_bins_south.csv",
+        "zone": "South Coastal",
+    },
+}
+
+
+def list_datasets() -> list[dict[str, Any]]:
+    return [
+        {
+            "key": d["key"],
+            "title": d["title"],
+            "subtitle": d["subtitle"],
+            "zone": d["zone"],
+            "file": d["file"],
+        }
+        for d in DATASETS.values()
+    ]
+
+
+def resolve_dataset_path(dataset_key: str | None = None) -> Path:
+    if not dataset_key or dataset_key == "colombo_central":
+        return settings.dataset_path
+    meta = DATASETS.get(dataset_key)
+    if meta is None:
+        raise ValueError(f"Unknown dataset '{dataset_key}'. Choose from: {', '.join(DATASETS)}")
+    return settings.dataset_path.parent / str(meta["file"])
+
+
+def load_dataset(path: Path | None = None, dataset_key: str | None = None) -> list[dict[str, Any]]:
     """Read and validate the synthetic CSV dataset."""
-    path = path or settings.dataset_path
+    path = path or resolve_dataset_path(dataset_key)
     rows: list[dict[str, Any]] = []
     with open(path, newline="", encoding="utf-8") as fh:
         for raw in csv.DictReader(fh):
@@ -89,10 +136,10 @@ def _bin_kwargs(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def restore_bins(db: Session) -> None:
-    """Restore all bins to the synthetic dataset defaults (no commit)."""
+def restore_bins(db: Session, dataset_key: str | None = None) -> None:
+    """Restore all bins to the selected synthetic dataset defaults (no commit)."""
     existing = {b.id: b for b in db.scalars(select(WasteBinORM))}
-    for row in load_dataset():
+    for row in load_dataset(dataset_key=dataset_key):
         kwargs = _bin_kwargs(row)
         if row["id"] in existing:
             for key, value in kwargs.items():

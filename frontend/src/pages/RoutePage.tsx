@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { AnimatedCard, Card } from '../components/Badges'
 import { CityMap, type MapBinPoint } from '../components/CityMap'
-import { COLOMBO_BIN_COORDS, ColomboMap } from '../components/ColomboMap'
+import { COLOMBO_ZONES, ColomboMap, ROUTE_LEG_COLORS } from '../components/ColomboMap'
 import { api } from '../services/api'
 import type { BinItem, SimulationDetail, SimulationMetrics } from '../types'
 
@@ -24,15 +24,23 @@ interface RoutePageProps {
   run: SimulationDetail | null
   metrics: SimulationMetrics | null
   running?: boolean
+  activeDataset?: string
   onRunSimulation?: () => void
   onRefresh?: () => void
 }
+
+const DATASET_PILLS = [
+  { key: 'colombo_central', label: 'Colombo Central' },
+  { key: 'colombo_north', label: 'Colombo North & Port' },
+  { key: 'colombo_south', label: 'Colombo South Coastal' },
+]
 
 export function RoutePage({
   bins,
   run,
   metrics,
   running = false,
+  activeDataset = 'colombo_central',
   onRunSimulation,
   onRefresh,
 }: RoutePageProps) {
@@ -40,6 +48,19 @@ export function RoutePage({
   const [baselineChoice, setBaselineChoice] = useState<'baseline_a' | 'baseline_b'>('baseline_a')
   const [mapMode, setMapMode] = useState<'colombo' | 'grid'>('colombo')
   const [resetting, setResetting] = useState(false)
+  const [switchingDs, setSwitchingDs] = useState<string | null>(null)
+
+  const activeZone = COLOMBO_ZONES[activeDataset] ?? COLOMBO_ZONES.colombo_central
+
+  const handleSwitchDataset = async (key: string) => {
+    setSwitchingDs(key)
+    try {
+      await api.switchDataset(key, true)
+      onRefresh?.()
+    } finally {
+      setSwitchingDs(null)
+    }
+  }
 
   const mapBins: MapBinPoint[] = run?.initial_snapshot?.length
     ? run.initial_snapshot.map((b) => ({
@@ -234,12 +255,38 @@ export function RoutePage({
               </div>
             </div>
 
+            {/* Dataset Zone Switcher Strip */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">
+                Dataset Zone:
+              </span>
+              {DATASET_PILLS.map((ds) => {
+                const isActive = activeDataset === ds.key
+                return (
+                  <button
+                    key={ds.key}
+                    type="button"
+                    disabled={switchingDs !== null}
+                    onClick={() => handleSwitchDataset(ds.key)}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all ${
+                      isActive
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
+                    }`}
+                  >
+                    {switchingDs === ds.key ? 'Loading...' : ds.label}
+                  </button>
+                )
+              })}
+            </div>
+
             {mapMode === 'colombo' ? (
               <ColomboMap
                 bins={mapBins}
                 route={run?.route}
                 comparisonRoute={comparisonRoute}
                 showComparison={showBaseline}
+                datasetKey={activeDataset}
               />
             ) : (
               <CityMap
@@ -344,14 +391,23 @@ export function RoutePage({
                   const isDepot = s.stop_type === 'DEPOT'
                   const isStart = idx === 0
                   const fill = s.bin_id ? binFillLookup[s.bin_id] : undefined
-                  const landmark = s.bin_id ? COLOMBO_BIN_COORDS[s.bin_id]?.landmark : undefined
+                  const landmark = s.bin_id ? activeZone.bins[s.bin_id]?.landmark : undefined
+                  const legColor =
+                    idx === 0
+                      ? '#059669'
+                      : isDepot
+                        ? '#0f766e'
+                        : ROUTE_LEG_COLORS[(idx - 1) % ROUTE_LEG_COLORS.length]
                   return (
                     <div
                       key={s.sequence}
                       className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-mono font-bold flex items-center justify-center shrink-0">
+                        <span
+                          className="w-6 h-6 rounded-full text-white text-[11px] font-mono font-bold flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: legColor }}
+                        >
                           {idx + 1}
                         </span>
                         <span className="w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0">

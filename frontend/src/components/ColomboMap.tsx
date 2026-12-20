@@ -12,6 +12,7 @@ interface ColomboMapProps {
   comparisonRoute?: RouteData | null
   showComparison?: boolean
   compact?: boolean
+  datasetKey?: string
 }
 
 interface ColomboLandmark {
@@ -31,95 +32,120 @@ interface ColomboLandmark {
     | 'bus'
 }
 
-export const COLOMBO_DEPOT = {
-  lat: 6.931,
-  lng: 79.8745,
-  name: 'CMC Waste Depot',
-  area: 'Maligawatta, Colombo 10',
+interface ZoneConfig {
+  label: string
+  center: [number, number]
+  depot: { lat: number; lng: number; name: string; area: string }
+  bins: Record<string, ColomboLandmark>
 }
 
-export const COLOMBO_BIN_COORDS: Record<string, ColomboLandmark> = {
-  'BIN-001': {
-    lat: 6.9188,
-    lng: 79.8689,
-    landmark: 'National Hospital of Sri Lanka',
-    area: 'Regent St, Colombo 10',
-    category: 'hospital',
+export const COLOMBO_ZONES: Record<string, ZoneConfig> = {
+  colombo_central: {
+    label: 'Colombo Central · Live GIS',
+    center: [6.9175, 79.8605],
+    depot: {
+      lat: 6.931,
+      lng: 79.8745,
+      name: 'CMC Central Depot',
+      area: 'Maligawatta, Colombo 10',
+    },
+    bins: {
+      'BIN-001': { lat: 6.9188, lng: 79.8689, landmark: 'National Hospital of Sri Lanka', area: 'Regent St, Colombo 10', category: 'hospital' },
+      'BIN-002': { lat: 6.9362, lng: 79.8508, landmark: 'Pettah Central Market', area: 'Pettah, Colombo 11', category: 'market' },
+      'BIN-003': { lat: 6.9154, lng: 79.8636, landmark: 'Colombo Town Hall', area: 'Cinnamon Gardens, Colombo 07', category: 'civic' },
+      'BIN-004': { lat: 6.9293, lng: 79.8657, landmark: 'Maradana Railway Station', area: 'Maradana, Colombo 10', category: 'railway' },
+      'BIN-005': { lat: 6.9132, lng: 79.8602, landmark: 'Viharamahadevi Park', area: 'Colombo 07', category: 'park' },
+      'BIN-006': { lat: 6.9042, lng: 79.8615, landmark: 'Royal College Colombo', area: 'Reid Ave, Colombo 07', category: 'school' },
+      'BIN-007': { lat: 6.9082, lng: 79.8718, landmark: 'Cinnamon Gardens Residential', area: 'Ward Place, Colombo 07', category: 'residential' },
+      'BIN-008': { lat: 6.8935, lng: 79.8555, landmark: 'Bambalapitiya Residential', area: 'Colombo 04', category: 'residential' },
+      'BIN-009': { lat: 6.9271, lng: 79.8448, landmark: 'One Galle Face Complex', area: 'Galle Face, Colombo 02', category: 'commercial' },
+      'BIN-010': { lat: 6.9332, lng: 79.8556, landmark: 'Pettah Central Bus Stand', area: 'Bastian Mw, Colombo 11', category: 'bus' },
+    },
   },
-  'BIN-002': {
-    lat: 6.9362,
-    lng: 79.8508,
-    landmark: 'Pettah Central Market',
-    area: 'Pettah, Colombo 11',
-    category: 'market',
+  colombo_north: {
+    label: 'Colombo North & Port · Live GIS',
+    center: [6.9535, 79.871],
+    depot: {
+      lat: 6.9472,
+      lng: 79.8748,
+      name: 'Grandpass Municipal Yard',
+      area: 'Grandpass, Colombo 14',
+    },
+    bins: {
+      'BIN-001': { lat: 6.9635, lng: 79.8685, landmark: 'Modara Clinic', area: 'Modara, Colombo 15', category: 'hospital' },
+      'BIN-002': { lat: 6.9578, lng: 79.8862, landmark: 'Peliyagoda Fish Market', area: 'Peliyagoda', category: 'market' },
+      'BIN-003': { lat: 6.9488, lng: 79.8622, landmark: 'Kotahena Civic Hub', area: 'Kotahena, Colombo 13', category: 'civic' },
+      'BIN-004': { lat: 6.9378, lng: 79.8798, landmark: 'Dematagoda Station', area: 'Dematagoda, Colombo 09', category: 'railway' },
+      'BIN-005': { lat: 6.9708, lng: 79.8698, landmark: 'Crow Island Beach Park', area: 'Mattakkuliya, Colombo 15', category: 'park' },
+      'BIN-006': { lat: 6.9462, lng: 79.8595, landmark: "St. Benedict's College", area: 'Kotahena, Colombo 13', category: 'school' },
+      'BIN-007': { lat: 6.9672, lng: 79.8772, landmark: 'Mattakkuliya Residential', area: 'Colombo 15', category: 'residential' },
+      'BIN-008': { lat: 6.9512, lng: 79.8775, landmark: 'Grandpass Residential', area: 'Colombo 14', category: 'residential' },
+      'BIN-009': { lat: 6.9422, lng: 79.8648, landmark: 'Armour St. Complex', area: 'Colombo 12', category: 'commercial' },
+      'BIN-010': { lat: 6.9438, lng: 79.8512, landmark: 'Colombo Port Gate', area: 'Kochchikade, Colombo 13', category: 'bus' },
+    },
   },
-  'BIN-003': {
-    lat: 6.9154,
-    lng: 79.8636,
-    landmark: 'Colombo Town Hall',
-    area: 'Cinnamon Gardens, Colombo 07',
-    category: 'civic',
-  },
-  'BIN-004': {
-    lat: 6.9293,
-    lng: 79.8657,
-    landmark: 'Maradana Railway Station',
-    area: 'Maradana, Colombo 10',
-    category: 'railway',
-  },
-  'BIN-005': {
-    lat: 6.9132,
-    lng: 79.8602,
-    landmark: 'Viharamahadevi Park',
-    area: 'Colombo 07',
-    category: 'park',
-  },
-  'BIN-006': {
-    lat: 6.9042,
-    lng: 79.8615,
-    landmark: 'Royal College Colombo',
-    area: 'Reid Ave, Colombo 07',
-    category: 'school',
-  },
-  'BIN-007': {
-    lat: 6.9082,
-    lng: 79.8718,
-    landmark: 'Cinnamon Gardens Residential',
-    area: 'Ward Place, Colombo 07',
-    category: 'residential',
-  },
-  'BIN-008': {
-    lat: 6.8935,
-    lng: 79.8555,
-    landmark: 'Bambalapitiya Residential',
-    area: 'Colombo 04',
-    category: 'residential',
-  },
-  'BIN-009': {
-    lat: 6.9271,
-    lng: 79.8448,
-    landmark: 'One Galle Face Complex',
-    area: 'Galle Face, Colombo 02',
-    category: 'commercial',
-  },
-  'BIN-010': {
-    lat: 6.9332,
-    lng: 79.8556,
-    landmark: 'Pettah Central Bus Stand',
-    area: 'Bastian Mw, Colombo 11',
-    category: 'bus',
+  colombo_south: {
+    label: 'Colombo South & Coastal · Live GIS',
+    center: [6.8665, 79.8725],
+    depot: {
+      lat: 6.8585,
+      lng: 79.8712,
+      name: 'Dehiwala Municipal Depot',
+      area: 'Dehiwala-Mount Lavinia',
+    },
+    bins: {
+      'BIN-001': { lat: 6.8668, lng: 79.8768, landmark: 'Colombo Central Hospital', area: 'Colombo South', category: 'hospital' },
+      'BIN-002': { lat: 6.8742, lng: 79.8602, landmark: 'Wellawatte Market', area: 'Wellawatte, Colombo 06', category: 'market' },
+      'BIN-003': { lat: 6.8528, lng: 79.8654, landmark: 'Dehiwala Civic Center', area: 'Galle Rd, Dehiwala', category: 'civic' },
+      'BIN-004': { lat: 6.8248, lng: 79.8645, landmark: 'Ratmalana Railway Station', area: 'Ratmalana', category: 'railway' },
+      'BIN-005': { lat: 6.8898, lng: 79.8885, landmark: 'Nawala Wetland Park', area: 'Nawala', category: 'park' },
+      'BIN-006': { lat: 6.8895, lng: 79.8582, landmark: 'Visakha Vidyalaya', area: 'Vajira Rd, Colombo 04', category: 'school' },
+      'BIN-007': { lat: 6.8832, lng: 79.8668, landmark: 'Havelock Town Residential', area: 'Colombo 05', category: 'residential' },
+      'BIN-008': { lat: 6.8785, lng: 79.8782, landmark: 'Kirulapone Residential', area: 'Colombo 05', category: 'residential' },
+      'BIN-009': { lat: 6.8698, lng: 79.8896, landmark: 'Nugegoda Supermarket', area: 'High Level Rd, Nugegoda', category: 'commercial' },
+      'BIN-010': { lat: 6.8465, lng: 79.8648, landmark: 'Dehiwala Bus Stand', area: 'Dehiwala', category: 'bus' },
+    },
   },
 }
 
-const COLOMBO_CENTER: [number, number] = [6.9175, 79.8605]
+// Keep backward-compatible exports
+export const COLOMBO_DEPOT = COLOMBO_ZONES.colombo_central.depot
+export const COLOMBO_BIN_COORDS = COLOMBO_ZONES.colombo_central.bins
 
-function toColomboLatLng(binId: string | null | undefined, x: number, y: number): [number, number] {
-  if (!binId) return [COLOMBO_DEPOT.lat, COLOMBO_DEPOT.lng]
-  const known = COLOMBO_BIN_COORDS[binId]
+export const ROUTE_LEG_COLORS = [
+  '#10b981', // Leg 1: Emerald
+  '#0ea5e9', // Leg 2: Sky Blue
+  '#8b5cf6', // Leg 3: Violet
+  '#f59e0b', // Leg 4: Amber
+  '#f43f5e', // Leg 5: Rose
+  '#06b6d4', // Leg 6: Cyan
+  '#ec4899', // Leg 7: Pink
+  '#84cc16', // Leg 8: Lime
+  '#6366f1', // Leg 9: Indigo
+  '#14b8a6', // Leg 10: Teal
+]
+const RETURN_LEG_COLOR = '#0f766e'
+
+function detectZone(datasetKey: string | undefined, bins: MapBinPoint[]): ZoneConfig {
+  if (datasetKey && COLOMBO_ZONES[datasetKey]) {
+    return COLOMBO_ZONES[datasetKey]
+  }
+  const names = bins.map((b) => b.location_name.toLowerCase()).join(' ')
+  if (names.includes('peliyagoda') || names.includes('modara') || names.includes('kotahena')) {
+    return COLOMBO_ZONES.colombo_north
+  }
+  if (names.includes('dehiwala') || names.includes('wellawatte') || names.includes('nugegoda')) {
+    return COLOMBO_ZONES.colombo_south
+  }
+  return COLOMBO_ZONES.colombo_central
+}
+
+function toZoneLatLng(zone: ZoneConfig, binId: string | null | undefined, x: number, y: number): [number, number] {
+  if (!binId) return [zone.depot.lat, zone.depot.lng]
+  const known = zone.bins[binId]
   if (known) return [known.lat, known.lng]
-  // Fallback linear projection into Colombo metro bounds
-  const lat = 6.89 + (y / 10) * 0.05
-  const lng = 79.842 + (x / 10) * 0.038
+  const lat = zone.center[0] - 0.025 + (y / 10) * 0.05
+  const lng = zone.center[1] - 0.02 + (x / 10) * 0.04
   return [lat, lng]
 }
 
@@ -149,11 +175,11 @@ function getCategorySvg(category: ColomboLandmark['category']): string {
 
 function createBinIcon(
   bin: MapBinPoint,
+  meta: ColomboLandmark | undefined,
   stopNum: number | undefined,
   compact: boolean,
 ): L.DivIcon {
   const color = conditionHex(bin.condition)
-  const meta = COLOMBO_BIN_COORDS[bin.bin_id]
   const category = meta?.category ?? 'residential'
   const isCritical = bin.condition === 'CRITICAL'
   const size = compact ? 30 : 36
@@ -211,7 +237,7 @@ function createBinIcon(
               margin-top:3px;
               padding:1px 6px;
               border-radius:6px;
-              background:rgba(15,23,42,0.86);
+              background:rgba(15,23,42,0.88);
               color:#f8fafc;
               font-size:10px;
               font-weight:600;
@@ -234,7 +260,7 @@ function createBinIcon(
   })
 }
 
-function createDepotIcon(compact: boolean): L.DivIcon {
+function createDepotIcon(depotName: string, compact: boolean): L.DivIcon {
   const size = compact ? 32 : 40
   const html = `
     <div style="display:flex;flex-direction:column;align-items:center;">
@@ -242,13 +268,13 @@ function createDepotIcon(compact: boolean): L.DivIcon {
         width:${size}px;
         height:${size}px;
         border-radius:10px;
-        background:linear-gradient(135deg,#0f172a,#1e293b);
+        background:linear-gradient(135deg,#062d2b,#0f766e);
         border:2.5px solid #10b981;
-        box-shadow:0 6px 16px rgba(16,185,129,0.35);
+        box-shadow:0 6px 16px rgba(16,185,129,0.4);
         display:flex;
         align-items:center;
         justify-content:center;
-        color:#34d399;
+        color:#6ee7b7;
       ">
         <svg viewBox="0 0 24 24" width="${compact ? 17 : 21}" height="${compact ? 17 : 21}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 21V9l9-6 9 6v12"/>
@@ -265,15 +291,41 @@ function createDepotIcon(compact: boolean): L.DivIcon {
         font-weight:700;
         white-space:nowrap;
         box-shadow:0 2px 6px rgba(0,0,0,0.22);
-      ">CMC Depot</div>
+      ">${compact ? 'Depot' : depotName}</div>
     </div>
   `
   return L.divIcon({
     html,
     className: 'ec-custom-div-icon',
-    iconSize: [84, 58],
-    iconAnchor: [42, size / 2],
+    iconSize: [120, 58],
+    iconAnchor: [60, size / 2],
     popupAnchor: [0, -(size / 2 + 6)],
+  })
+}
+
+function createLegBadgeIcon(label: string, color: string): L.DivIcon {
+  const html = `
+    <div style="
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:2px 7px;
+      border-radius:9999px;
+      background:${color};
+      color:#ffffff;
+      border:2px solid #ffffff;
+      font-family:ui-monospace,SFMono-Regular,monospace;
+      font-size:9.5px;
+      font-weight:800;
+      white-space:nowrap;
+      box-shadow:0 3px 8px rgba(15,23,42,0.3);
+    ">${label}</div>
+  `
+  return L.divIcon({
+    html,
+    className: 'ec-custom-div-icon',
+    iconSize: [64, 22],
+    iconAnchor: [32, 11],
   })
 }
 
@@ -348,6 +400,7 @@ export function ColomboMap({
   comparisonRoute,
   showComparison = false,
   compact = false,
+  datasetKey,
 }: ColomboMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -363,13 +416,34 @@ export function ColomboMap({
   const [speed, setSpeed] = useState<1 | 2>(1)
   const [progress, setProgress] = useState(0)
 
+  const zone = useMemo(() => detectZone(datasetKey, bins), [datasetKey, bins])
   const stops: RouteStop[] = route?.stops ?? []
   const maxStep = Math.max(stops.length - 1, 0)
 
   const routeLatLngs = useMemo(
-    () => stops.map((s) => toColomboLatLng(s.bin_id, s.x, s.y)),
-    [stops],
+    () => stops.map((s) => toZoneLatLng(zone, s.bin_id, s.x, s.y)),
+    [stops, zone],
   )
+
+  const routeLegs = useMemo(() => {
+    if (stops.length < 2) return []
+    return stops.slice(0, -1).map((from, idx) => {
+      const to = stops[idx + 1]
+      const isReturn = to.stop_type === 'DEPOT' && idx === stops.length - 2
+      const color = isReturn ? RETURN_LEG_COLOR : ROUTE_LEG_COLORS[idx % ROUTE_LEG_COLORS.length]
+      return {
+        index: idx + 1,
+        from,
+        to,
+        fromPos: routeLatLngs[idx],
+        toPos: routeLatLngs[idx + 1],
+        isReturn,
+        color,
+        fromLabel: from.bin_id ? from.bin_id : 'Depot',
+        toLabel: to.bin_id ? to.bin_id : 'Depot',
+      }
+    })
+  }, [stops, routeLatLngs])
 
   const stopNumberByBin = useMemo(() => {
     const map: Record<string, number> = {}
@@ -382,7 +456,6 @@ export function ColomboMap({
     return map
   }, [stops])
 
-  // Watch Tailwind dark mode class changes on <html>
   useEffect(() => {
     if (typeof document === 'undefined') return
     const observer = new MutationObserver(() => {
@@ -392,21 +465,17 @@ export function ColomboMap({
     return () => observer.disconnect()
   }, [])
 
-  // Initialize Leaflet map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
-
     const map = L.map(containerRef.current, {
-      center: COLOMBO_CENTER,
+      center: zone.center,
       zoom: compact ? 12 : 13,
       zoomControl: !compact,
       scrollWheelZoom: !compact,
       attributionControl: true,
     })
-
     overlayGroupRef.current = L.layerGroup().addTo(map)
     mapRef.current = map
-
     return () => {
       map.remove()
       mapRef.current = null
@@ -414,9 +483,9 @@ export function ColomboMap({
       overlayGroupRef.current = null
       truckMarkerRef.current = null
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compact])
 
-  // Update tile layer when theme or style changes
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -432,13 +501,12 @@ export function ColomboMap({
     }).addTo(map)
   }, [tileStyle, isDark])
 
-  // Reset playback when route changes
   useEffect(() => {
     setPlaying(false)
     setProgress(0)
-  }, [route?.total_distance, stops.length])
+  }, [route?.total_distance, stops.length, zone.label])
 
-  // Render routes, depot, and bin markers
+  // Render multi-colored legs, baseline, depot, and bin markers
   useEffect(() => {
     const map = mapRef.current
     const group = overlayGroupRef.current
@@ -447,46 +515,79 @@ export function ColomboMap({
     group.clearLayers()
     truckMarkerRef.current = null
 
-    const boundsPoints: [number, number][] = [[COLOMBO_DEPOT.lat, COLOMBO_DEPOT.lng]]
+    const boundsPoints: [number, number][] = [[zone.depot.lat, zone.depot.lng]]
 
     // 1. Optional Baseline comparison route
     if (showComparison && comparisonRoute && comparisonRoute.stops.length > 1) {
-      const compLatLngs = comparisonRoute.stops.map((s) => toColomboLatLng(s.bin_id, s.x, s.y))
+      const compLatLngs = comparisonRoute.stops.map((s) => toZoneLatLng(zone, s.bin_id, s.x, s.y))
       L.polyline(compLatLngs, {
         color: isDark ? '#94a3b8' : '#64748b',
-        weight: 2.5,
-        opacity: 0.7,
+        weight: 2.2,
+        opacity: 0.55,
         dashArray: '8 6',
       }).addTo(group)
     }
 
-    // 2. Proposed Intelligent Route (white casing + emerald line)
-    if (routeLatLngs.length > 1) {
-      L.polyline(routeLatLngs, {
+    // 2. Multi-colored Proposed Intelligent Route (distinct color per leg!)
+    for (const leg of routeLegs) {
+      // White/dark casing underneath for crisp contrast on satellite/street
+      L.polyline([leg.fromPos, leg.toPos], {
         color: isDark ? '#0f172a' : '#ffffff',
-        weight: 7,
+        weight: 8,
         opacity: 0.85,
         lineJoin: 'round',
       }).addTo(group)
 
-      L.polyline(routeLatLngs, {
-        color: '#059669',
-        weight: 3.8,
-        opacity: 0.95,
+      const line = L.polyline([leg.fromPos, leg.toPos], {
+        color: leg.color,
+        weight: 4.5,
+        opacity: 0.96,
+        dashArray: leg.isReturn ? '10 6' : undefined,
         lineJoin: 'round',
       }).addTo(group)
+
+      const legPopup = `
+        <div style="font-family:Inter,system-ui,sans-serif;min-width:190px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="width:10px;height:10px;border-radius:9999px;background:${leg.color};display:inline-block;"></span>
+            <strong style="font-size:12px;">${leg.isReturn ? 'Return to Depot' : `Route Leg #${leg.index}`}</strong>
+          </div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px;color:#0f172a;">
+            ${leg.fromLabel} → ${leg.toLabel}
+          </div>
+          <div style="font-size:11px;color:#475569;margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;">
+            <div>Leg Distance: <strong>${leg.to.leg_distance.toFixed(2)} km</strong></div>
+            <div>Cumulative: <strong>${leg.to.cumulative_distance.toFixed(2)} km</strong></div>
+            <div>Truck Load: <strong>${leg.to.cumulative_load.toFixed(1)} L</strong></div>
+          </div>
+        </div>
+      `
+      line.bindPopup(legPopup)
+
+      if (!compact) {
+        const midLat = (leg.fromPos[0] + leg.toPos[0]) / 2
+        const midLng = (leg.fromPos[1] + leg.toPos[1]) / 2
+        const badgeText = leg.isReturn
+          ? `↩ ${leg.to.leg_distance.toFixed(1)}k`
+          : `L${leg.index} · ${leg.to.leg_distance.toFixed(1)}k`
+        const badge = L.marker([midLat, midLng], {
+          icon: createLegBadgeIcon(badgeText, leg.color),
+          zIndexOffset: 250,
+        }).addTo(group)
+        badge.bindPopup(legPopup)
+      }
     }
 
     // 3. Depot Marker
-    const depotMarker = L.marker([COLOMBO_DEPOT.lat, COLOMBO_DEPOT.lng], {
-      icon: createDepotIcon(compact),
-      zIndexOffset: 200,
+    const depotMarker = L.marker([zone.depot.lat, zone.depot.lng], {
+      icon: createDepotIcon(zone.depot.name, compact),
+      zIndexOffset: 300,
     }).addTo(group)
 
     depotMarker.bindPopup(`
       <div style="font-family:Inter,system-ui,sans-serif;min-width:170px;">
-        <div style="font-weight:700;font-size:13px;color:#059669;">${COLOMBO_DEPOT.name}</div>
-        <div style="font-size:11px;color:#64748b;margin-top:2px;">${COLOMBO_DEPOT.area}</div>
+        <div style="font-weight:700;font-size:13px;color:#059669;">${zone.depot.name}</div>
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">${zone.depot.area}</div>
         <div style="font-size:11px;margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;">
           Dispatch Origin &amp; Return Hub
         </div>
@@ -495,15 +596,15 @@ export function ColomboMap({
 
     // 4. Smart Waste Bin Markers
     for (const b of bins) {
-      const pos = toColomboLatLng(b.bin_id, b.x, b.y)
+      const pos = toZoneLatLng(zone, b.bin_id, b.x, b.y)
       boundsPoints.push(pos)
       const stopNum = stopNumberByBin[b.bin_id]
-      const meta = COLOMBO_BIN_COORDS[b.bin_id]
+      const meta = zone.bins[b.bin_id]
       const color = conditionHex(b.condition)
 
       const marker = L.marker(pos, {
-        icon: createBinIcon(b, stopNum, compact),
-        zIndexOffset: b.condition === 'CRITICAL' ? 400 : 100,
+        icon: createBinIcon(b, meta, stopNum, compact),
+        zIndexOffset: b.condition === 'CRITICAL' ? 450 : 150,
       }).addTo(group)
 
       marker.bindPopup(`
@@ -534,7 +635,7 @@ export function ColomboMap({
       `)
     }
 
-    // 5. Truck Marker (placed at depot or current progress)
+    // 5. Truck Marker
     if (routeLatLngs.length > 0) {
       truckMarkerRef.current = L.marker(routeLatLngs[0], {
         icon: createTruckIcon(),
@@ -548,9 +649,8 @@ export function ColomboMap({
         maxZoom: compact ? 13 : 14,
       })
     }
-  }, [bins, routeLatLngs, comparisonRoute, showComparison, stopNumberByBin, compact, isDark])
+  }, [bins, routeLegs, routeLatLngs, comparisonRoute, showComparison, stopNumberByBin, compact, isDark, zone])
 
-  // Animate truck along Colombo route
   useEffect(() => {
     if (!playing || maxStep === 0) return
     let raf = 0
@@ -572,7 +672,6 @@ export function ColomboMap({
     return () => cancelAnimationFrame(raf)
   }, [playing, maxStep, speed])
 
-  // Sync truck marker position with progress
   useEffect(() => {
     const marker = truckMarkerRef.current
     if (!marker || routeLatLngs.length === 0) return
@@ -580,29 +679,21 @@ export function ColomboMap({
     const frac = progress - idx
     const a = routeLatLngs[idx]
     const b = routeLatLngs[Math.min(idx + 1, routeLatLngs.length - 1)]
-    const lat = a[0] + (b[0] - a[0]) * frac
-    const lng = a[1] + (b[1] - a[1]) * frac
-    marker.setLatLng([lat, lng])
+    marker.setLatLng([a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac])
   }, [progress, routeLatLngs])
 
-  const currentLegLabel = useMemo(() => {
-    if (stops.length < 2) return 'Truck standing by at CMC Depot'
-    const idx = Math.min(Math.floor(progress), stops.length - 2)
-    const from = stops[idx]
-    const to = stops[idx + 1]
-    const fromName = from.bin_id ? `${from.bin_id}` : 'CMC Depot'
-    const toName = to.bin_id
-      ? `${to.bin_id} (${COLOMBO_BIN_COORDS[to.bin_id]?.landmark ?? to.bin_id})`
-      : 'CMC Depot'
-    return `${fromName} → ${toName}`
-  }, [stops, progress])
+  const activeLeg = useMemo(() => {
+    if (routeLegs.length === 0) return null
+    const idx = Math.min(Math.floor(progress), routeLegs.length - 1)
+    return routeLegs[idx]
+  }, [routeLegs, progress])
 
   const recenterColombo = () => {
     const map = mapRef.current
     if (!map) return
     const pts: [number, number][] = [
-      [COLOMBO_DEPOT.lat, COLOMBO_DEPOT.lng],
-      ...bins.map((b) => toColomboLatLng(b.bin_id, b.x, b.y)),
+      [zone.depot.lat, zone.depot.lng],
+      ...bins.map((b) => toZoneLatLng(zone, b.bin_id, b.x, b.y)),
     ]
     map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 14 })
   }
@@ -644,10 +735,17 @@ export function ColomboMap({
             >
               {speed}x
             </button>
-            {maxStep > 0 && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {currentLegLabel}
+            {activeLeg && (
+              <span
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border"
+                style={{
+                  backgroundColor: `${activeLeg.color}18`,
+                  borderColor: `${activeLeg.color}50`,
+                  color: activeLeg.color,
+                }}
+              >
+                <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: activeLeg.color }} />
+                {activeLeg.isReturn ? 'Return' : `Leg ${activeLeg.index}`}: {activeLeg.fromLabel} → {activeLeg.toLabel}
               </span>
             )}
           </div>
@@ -674,7 +772,7 @@ export function ColomboMap({
               type="button"
               onClick={recenterColombo}
               className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
-              title="Recenter Colombo"
+              title="Recenter Map"
             >
               <Crosshair className="w-4 h-4" />
             </button>
@@ -683,15 +781,12 @@ export function ColomboMap({
       )}
 
       <div className="relative overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div
-          ref={containerRef}
-          className={`w-full ${compact ? 'h-60' : 'h-[470px]'} z-0`}
-        />
+        <div ref={containerRef} className={`w-full ${compact ? 'h-60' : 'h-[470px]'} z-0`} />
 
-        {/* Top-right Colombo Live Badge */}
+        {/* Top-right Zone Live Badge */}
         <div className="pointer-events-none absolute top-3 right-3 z-[400] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-sm backdrop-blur-sm">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          Colombo Municipal Area · Live GIS
+          {zone.label}
         </div>
 
         {/* Bottom-left Floating Legend */}
@@ -709,9 +804,6 @@ export function ColomboMap({
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Normal
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-4 h-0.5 bg-emerald-600 inline-block" /> Proposed
-            </span>
             {showComparison && (
               <span className="inline-flex items-center gap-1">
                 <span className="w-4 h-0.5 border-t-2 border-dashed border-slate-500 inline-block" /> Baseline
@@ -720,6 +812,28 @@ export function ColomboMap({
           </div>
         )}
       </div>
+
+      {/* Multi-Colored Route Legs Strip (click any leg on the map to inspect details!) */}
+      {!compact && routeLegs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mr-1">
+            Route Path Colors:
+          </span>
+          {routeLegs.map((leg) => (
+            <span
+              key={leg.index}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold border bg-white dark:bg-slate-900/80"
+              style={{ borderColor: `${leg.color}60`, color: leg.color }}
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: leg.color }}
+              />
+              {leg.isReturn ? 'Return' : `L${leg.index}`}: {leg.fromLabel} → {leg.toLabel} ({leg.to.leg_distance.toFixed(1)} km)
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

@@ -1,0 +1,11 @@
+bin_id,location_name,location_type,x,y,fill_level,capacity_litres,odor_risk,waste_type,hours_since_collection,fill_rate_per_hour,odor_rate_per_hour,sensor_status
+BIN-001,Colombo Central Hospital,HOSPITAL,6,4,96,240,78,GENERAL,42,1.4,0.9,ONLINE
+BIN-002,Wellawatte Market,MARKET,2,7,89,360,86,ORGANIC,46,1.7,1.4,ONLINE
+BIN-003,Dehiwala Civic Center,CIVIC,3,4,77,240,35,PAPER,34,0.9,0.4,ONLINE
+BIN-004,Ratmalana Station,RAILWAY_STATION,4,1,42,360,22,MIXED,16,1.0,0.4,ONLINE
+BIN-005,Nawala Wetland Park,PARK,8,8,58,120,85,ORGANIC,38,0.8,1.2,ONLINE
+BIN-006,Visakha Vidyalaya,SCHOOL,2,9,82,240,42,RECYCLABLE,30,1.1,0.5,ONLINE
+BIN-007,Havelock Town Res.,RESIDENTIAL,4,8,35,240,15,MIXED,18,0.6,0.3,ONLINE
+BIN-008,Kirulapone Res.,RESIDENTIAL,6,7,94,240,68,MIXED,55,1.2,0.8,ONLINE
+BIN-009,Nugegoda Supermarket,COMMERCIAL,9,5,90,360,70,RECYCLABLE,48,1.6,0.7,ONLINE
+BIN-010,Dehiwala Bus Stand,BUS_STATION,3,3,61,240,30,MIXED,26,1.0,0.5,ONLINE

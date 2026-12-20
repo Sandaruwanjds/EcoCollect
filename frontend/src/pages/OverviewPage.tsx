@@ -699,7 +699,12 @@ export function OverviewPage({
               Full Map <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <ColomboMap bins={mapBins} route={latest_run?.route} compact />
+          <ColomboMap
+            bins={mapBins}
+            route={latest_run?.route}
+            datasetKey={String(data.settings?.active_dataset || 'colombo_central')}
+            compact
+          />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] font-medium text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-emerald-600" /> Depot

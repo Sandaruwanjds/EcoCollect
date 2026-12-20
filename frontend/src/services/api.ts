@@ -65,6 +65,21 @@ export const api = {
   updateSettings: (body: Record<string, number>) =>
     request<{ settings: Record<string, number | string> }>('/settings', { method: 'PUT', body: JSON.stringify(body) }),
   scenarios: () => request<{ items: ScenarioItem[] }>('/simulation/scenarios'),
+  datasets: () =>
+    request<{
+      active_dataset: string
+      items: Array<{ key: string; title: string; subtitle: string; zone: string; file: string }>
+    }>('/datasets'),
+  switchDataset: (dataset: string, runAfter = false) =>
+    request<{
+      active_dataset: string
+      dataset: { key: string; title: string; subtitle: string; zone: string; file: string }
+      bins: BinItem[]
+      latest_run: SimulationDetail | null
+    }>('/simulation/dataset', {
+      method: 'POST',
+      body: JSON.stringify({ dataset, run_after: runAfter }),
+    }),
   runSimulation: (body?: {
     cycles?: number
     advance_hours?: number
