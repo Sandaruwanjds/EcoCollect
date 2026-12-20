@@ -180,7 +180,7 @@ export function SmartBinsPage({ bins, onUpdated }: SmartBinsPageProps) {
       cardBg:
         'bg-gradient-to-br from-emerald-50/90 via-white to-green-50/80 dark:from-emerald-950/50 dark:via-navy-900 dark:to-emerald-950/30 border-emerald-200/70 dark:border-emerald-800/50',
       iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
-      watermark: 'text-emerald-500/12',
+      watermark: 'text-emerald-500 opacity-15',
     },
     {
       label: 'Critical Bins',
@@ -189,7 +189,7 @@ export function SmartBinsPage({ bins, onUpdated }: SmartBinsPageProps) {
       cardBg:
         'bg-gradient-to-br from-rose-50/90 via-white to-red-50/75 dark:from-rose-950/40 dark:via-navy-900 dark:to-red-950/30 border-rose-200/70 dark:border-rose-800/40',
       iconBg: 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400',
-      watermark: 'text-rose-500/12',
+      watermark: 'text-rose-500 opacity-15',
     },
     {
       label: 'Collection Required',
@@ -198,7 +198,7 @@ export function SmartBinsPage({ bins, onUpdated }: SmartBinsPageProps) {
       cardBg:
         'bg-gradient-to-br from-amber-50/90 via-white to-orange-50/75 dark:from-amber-950/40 dark:via-navy-900 dark:to-orange-950/30 border-amber-200/70 dark:border-amber-800/40',
       iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400',
-      watermark: 'text-amber-500/12',
+      watermark: 'text-amber-500 opacity-15',
     },
     {
       label: 'Monitored Bins',
@@ -207,7 +207,7 @@ export function SmartBinsPage({ bins, onUpdated }: SmartBinsPageProps) {
       cardBg:
         'bg-gradient-to-br from-teal-50/90 via-white to-emerald-50/80 dark:from-teal-950/40 dark:via-navy-900 dark:to-emerald-950/30 border-teal-200/70 dark:border-teal-800/40',
       iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
-      watermark: 'text-teal-500/12',
+      watermark: 'text-teal-500 opacity-15',
     },
   ]
 
@@ -234,7 +234,7 @@ export function SmartBinsPage({ bins, onUpdated }: SmartBinsPageProps) {
                   </div>
                 </div>
               </div>
-              <Icon className={`pointer-events-none absolute -bottom-2 -right-2 w-14 h-14 ${k.watermark}`} />
+              <Icon className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 ${k.watermark}`} />
             </AnimatedCard>
           )
         })}

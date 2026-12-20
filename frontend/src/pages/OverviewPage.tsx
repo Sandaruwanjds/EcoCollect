@@ -132,7 +132,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-emerald-50/90 via-white to-green-50/80 dark:from-emerald-950/50 dark:via-navy-900 dark:to-emerald-950/30 border-emerald-200/60 dark:border-emerald-800/50',
       iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
-      watermark: 'text-emerald-500/10',
+      watermark: 'text-emerald-500 opacity-15',
       valueTone: 'text-slate-900 dark:text-white',
     },
     {
@@ -142,7 +142,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-rose-50/90 via-white to-red-50/70 dark:from-rose-950/40 dark:via-navy-900 dark:to-red-950/30 border-rose-200/60 dark:border-rose-800/40',
       iconBg: 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400',
-      watermark: 'text-rose-500/10',
+      watermark: 'text-rose-500 opacity-15',
       valueTone: 'text-rose-600 dark:text-rose-400',
     },
     {
@@ -152,7 +152,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-amber-50/90 via-white to-orange-50/70 dark:from-amber-950/40 dark:via-navy-900 dark:to-orange-950/30 border-amber-200/60 dark:border-amber-800/40',
       iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400',
-      watermark: 'text-amber-500/10',
+      watermark: 'text-amber-500 opacity-15',
       valueTone: 'text-slate-900 dark:text-white',
     },
     {
@@ -162,7 +162,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-teal-50/90 via-white to-emerald-50/80 dark:from-teal-950/40 dark:via-navy-900 dark:to-emerald-950/30 border-teal-200/60 dark:border-teal-800/40',
       iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
-      watermark: 'text-teal-500/10',
+      watermark: 'text-teal-500 opacity-15',
       valueTone: 'text-emerald-700 dark:text-emerald-400',
     },
     {
@@ -172,7 +172,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-violet-50/85 via-white to-indigo-50/70 dark:from-violet-950/40 dark:via-navy-900 dark:to-indigo-950/30 border-violet-200/60 dark:border-violet-800/40',
       iconBg: 'bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-400',
-      watermark: 'text-violet-500/10',
+      watermark: 'text-violet-500 opacity-15',
       valueTone: 'text-slate-900 dark:text-white',
     },
     {
@@ -183,7 +183,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-sky-50/90 via-white to-blue-50/70 dark:from-sky-950/40 dark:via-navy-900 dark:to-blue-950/30 border-sky-200/60 dark:border-sky-800/40',
       iconBg: 'bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400',
-      watermark: 'text-sky-500/10',
+      watermark: 'text-sky-500 opacity-15',
       valueTone: 'text-slate-900 dark:text-white',
     },
     {
@@ -193,7 +193,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-cyan-50/90 via-white to-sky-50/70 dark:from-cyan-950/40 dark:via-navy-900 dark:to-sky-950/30 border-cyan-200/60 dark:border-cyan-800/40',
       iconBg: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400',
-      watermark: 'text-cyan-500/10',
+      watermark: 'text-cyan-500 opacity-15',
       valueTone: 'text-slate-900 dark:text-white',
     },
     {
@@ -203,7 +203,7 @@ export function OverviewPage({
       cardBg:
         'bg-gradient-to-br from-pink-50/90 via-white to-rose-50/70 dark:from-pink-950/40 dark:via-navy-900 dark:to-rose-950/30 border-pink-200/60 dark:border-pink-800/40',
       iconBg: 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400',
-      watermark: 'text-pink-500/10',
+      watermark: 'text-pink-500 opacity-15',
       valueTone: 'text-slate-900 dark:text-white',
     },
   ]
@@ -383,9 +383,9 @@ export function OverviewPage({
                     />
                   </div>
                 )}
-                {/* Subtle bottom-right watermark icon */}
+                {/* Subtle right-aligned watermark icon */}
                 <Icon
-                  className={`pointer-events-none absolute -bottom-2 -right-2 w-12 h-12 ${k.watermark}`}
+                  className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 ${k.watermark}`}
                 />
               </AnimatedCard>
             )
